@@ -563,6 +563,40 @@
     background: var(--surface-2); display: flex; flex-direction: column; gap: 0.4rem;
   }
 
+  /* ---------- Abbonamenti e bollette ---------- */
+  .voci-block { margin-bottom: 1.1rem; }
+  .voci-note { font-size: 0.78rem; color: var(--text-muted); margin: 0.2rem 0 0.8rem; }
+  .voce { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); margin-bottom: 0.5rem; }
+  .voce.ferma { opacity: 0.72; }
+  .voce > summary { list-style: none; cursor: pointer; padding: 0.65rem 0.8rem; display: grid; gap: 0.25rem 0.9rem; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.2fr) minmax(0, 1.2fr) auto; align-items: center; }
+  .voce > summary::-webkit-details-marker { display: none; }
+  .voce[open] > summary { border-bottom: 1px solid var(--border); }
+  .voce-name { font-weight: 700; font-size: 0.92rem; overflow-wrap: anywhere; }
+  .voce-freq { display: inline-block; margin-left: 0.35rem; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 6px; background: var(--accent-soft); color: var(--accent); vertical-align: middle; }
+  .voce-cell { font-size: 0.78rem; min-width: 0; }
+  .voce-cell small { display: block; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; }
+  .voce-cell .amt, .voce-month { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .voce-month { text-align: right; font-weight: 700; font-size: 0.9rem; }
+  .voce-month small { font-family: var(--font-body); font-weight: 600; display: block; font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+  .voce-late { color: var(--warn); font-weight: 700; }
+  .voce-stop { color: var(--text-muted); font-weight: 700; }
+  .voce-body { padding: 0.6rem 0.8rem 0.8rem; font-size: 0.8rem; }
+  .voce-body table { width: 100%; border-collapse: collapse; margin: 0.4rem 0; }
+  .voce-body th { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); text-align: left; padding: 0.2rem 0.3rem; }
+  .voce-body td { padding: 0.25rem 0.3rem; border-top: 1px solid var(--border); }
+  .voce-body td.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .voce-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap; }
+  .voce-form { display: grid; gap: 0.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0.6rem 0 1rem; padding: 0.8rem; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); }
+  .voce-form label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; display: grid; gap: 0.2rem; }
+  .voce-form .wide { grid-column: 1 / -1; }
+  .voce-form input, .voce-form select { width: 100%; box-sizing: border-box; }
+  .voce-help { font-size: 0.72rem; color: var(--text-muted); text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .voci-unmatched { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.4rem 0; border-top: 1px solid var(--border); font-size: 0.82rem; }
+  @media (max-width: 640px) {
+    .voce > summary { grid-template-columns: minmax(0, 1fr) auto; }
+    .voce-form { grid-template-columns: minmax(0, 1fr); }
+  }
+
   /* ---------- Bottom nav (mobile) ---------- */
   .bottom-nav { display: none; }
 
@@ -705,6 +739,10 @@
       <button type="button" class="nav-btn" data-page="lavoro">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2"></path><path d="M3 12.5h18"></path></svg>
         Lavoro
+      </button>
+      <button type="button" class="nav-btn" data-page="voci">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"></path><path d="M20 4v4.5h-4.5"></path><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"></path><path d="M4 20v-4.5h4.5"></path></svg>
+        Abbonamenti
       </button>
     </nav>
     <div class="sidebar-foot"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">Connessione…</span></div>
@@ -1027,6 +1065,15 @@
           </div>
         </div>
       </section>
+
+      <section class="page" id="page-voci">
+        <div class="page-header">
+          <h2>Abbonamenti e bollette</h2>
+          <p>Le voci fisse con frequenza, ultimo pagamento e prossima scadenza. Si aggiornano da sole quando registri un movimento nelle categorie Abbonamenti e Bollette.</p>
+        </div>
+        <div class="gift-warning" id="vociWarning" style="display:none;"></div>
+        <div id="vociBody"></div>
+      </section>
     </div>
   </div>
 </div>
@@ -1051,6 +1098,10 @@
   <button type="button" class="nav-btn" data-page="lavoro">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"></rect><path d="M9 7V5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5v2"></path><path d="M3 12.5h18"></path></svg>
     Lavoro
+  </button>
+  <button type="button" class="nav-btn" data-page="voci">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"></path><path d="M20 4v4.5h-4.5"></path><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"></path><path d="M4 20v-4.5h4.5"></path></svg>
+    Abbonamenti
   </button>
 </nav>
 
@@ -1081,7 +1132,7 @@
     return {
       token,
       async request(path, opts = {}) {
-        if (!/^\/(finanze_(categorie|impostazioni|metodi|movimenti)|habit_(activities|entries|office_days|diario_days|diario_photos|impostazioni))(\?|$)/.test(path)) throw new Error('Percorso non valido.');
+        if (!/^\/(finanze_(categorie|impostazioni|metodi|movimenti|voci)|habit_(activities|entries|office_days|diario_days|diario_photos|impostazioni))(\?|$)/.test(path)) throw new Error('Percorso non valido.');
         const method=(opts.method || 'GET').toUpperCase();
         if (!['GET','POST','PATCH','DELETE'].includes(method)) throw new Error('Metodo non consentito.');
         if (method !== 'GET' && !config.allowMutations) {
@@ -1316,7 +1367,7 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
     return d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" });
   };
 
-  var state = { initialBalance: 0, categories: [], budgets: {}, transactions: [], metodi: [] };
+  var state = { initialBalance: 0, categories: [], budgets: {}, transactions: [], metodi: [], voci: [], vociOk: true };
   var today = new Date();
   var currentMonth = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0");
   var currentTxType = "entrata";
@@ -1409,7 +1460,9 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
       sbFetch("/finanze_categorie?select=nome,budget,ordine&order=ordine.asc"),
       fetchMovimenti(),
       sbFetch("/finanze_impostazioni?select=saldo_iniziale&id=eq.1"),
-      sbFetch("/finanze_metodi?select=nome,ordine&order=ordine.asc").catch(function () { return []; })
+      sbFetch("/finanze_metodi?select=nome,ordine&order=ordine.asc").catch(function () { return []; }),
+      // Senza la tabella (abbonamenti-PROPOSTA.sql non ancora eseguito) la pagina mostra solo un avviso.
+      sbFetch("/finanze_voci?select=*&order=tipo.asc,ordine.asc,nome.asc").then(function (rows) { return rows || []; }).catch(function () { return null; })
     ]).then(function (results) {
       var categorie = results[0], movimenti = results[1], impostazioni = results[2], metodi = results[3];
       state.categories = categorie.map(function (c) { return c.nome; });
@@ -1420,6 +1473,8 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
       });
       state.initialBalance = impostazioni.length ? Number(impostazioni[0].saldo_iniziale) || 0 : 0;
       state.metodi = metodi.map(function (m) { return m.nome; });
+      state.vociOk = results[4] !== null;
+      state.voci = results[4] || [];
       setSyncStatus("ok", "Sincronizzato");
       return state;
     }).catch(function (err) {
@@ -1510,6 +1565,7 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
     renderWorkDashboard();
     renderWork();
     renderPersons();
+    renderVoci();
   }
 
   // ---------- Chi ha sostenuto le spese (Massimo / Lucia) ----------
@@ -2377,8 +2433,257 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     });
   }
 
+  // ---------- Abbonamenti e bollette ----------
+  // Ogni voce (tabella finanze_voci) ha frequenza e parole da cercare nella descrizione dei Movimenti.
+  // Le uscite di Massimo nelle categorie «Abbonamenti» e «Bollette» vengono abbinate alla voce con la parola
+  // più lunga contenuta nella descrizione; tutti i calcoli (ultimo pagamento, scadenza, costi) partono dai
+  // Movimenti, quindi si aggiornano da soli a ogni nuova spesa.
+  var VOCI_FREQ = { mensile: 1, bimestrale: 2, trimestrale: 3, semestrale: 6, annuale: 12 };
+  var VOCI_FREQ_LABEL = { mensile: "Mensile", bimestrale: "Bimestrale", trimestrale: "Trimestrale", semestrale: "Semestrale", annuale: "Annuale" };
+  var VOCI_TIPI = [
+    { tipo: "abbonamento", titolo: "Abbonamenti", vuoto: "Nessun abbonamento in elenco." },
+    { tipo: "bolletta", titolo: "Bollette", vuoto: "Nessuna bolletta in elenco." }
+  ];
+  var vociEditing = null;   // null = chiuso; "new" = nuova voce; altrimenti l'id della voce
+  var vociDraft = null;     // valori precompilati per una nuova voce
+  var vociOpen = {};        // voci con lo storico aperto
+  var vociUnmatchedList = [];
+
+  function vNorm(s) {
+    return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+  }
+  function vAddMonths(iso, n) {
+    var t = parseInt(iso.slice(0, 4), 10) * 12 + (parseInt(iso.slice(5, 7), 10) - 1) + n;
+    var y = Math.floor(t / 12), m = t % 12;
+    var last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    var d = Math.min(parseInt(iso.slice(8, 10), 10), last);
+    return y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+  }
+  function vDays(aIso, bIso) { // giorni da a a b
+    function u(x) { return Date.UTC(parseInt(x.slice(0, 4), 10), parseInt(x.slice(5, 7), 10) - 1, parseInt(x.slice(8, 10), 10)); }
+    return Math.round((u(bIso) - u(aIso)) / 86400000);
+  }
+  function vSortVoci() {
+    state.voci.sort(function (a, b) {
+      if (a.tipo !== b.tipo) return a.tipo < b.tipo ? -1 : 1;
+      if ((a.ordine || 0) !== (b.ordine || 0)) return (a.ordine || 0) - (b.ordine || 0);
+      return String(a.nome).localeCompare(String(b.nome), "it");
+    });
+  }
+
+  function vociCompute() {
+    var today = todayISO();
+    var byId = {}, unmatched = {};
+    state.voci.forEach(function (v) { byId[v.id] = []; });
+    state.transactions.forEach(function (t) {
+      if (t.type !== "uscita" || !isMassimo(t)) return;
+      var cat = vNorm(t.category);
+      var tipo = cat === "abbonamenti" ? "abbonamento" : (cat === "bollette" ? "bolletta" : null);
+      if (!tipo) return;
+      var d = vNorm(t.desc), best = null, bestLen = 0;
+      state.voci.forEach(function (v) {
+        if (v.tipo !== tipo) return;
+        (v.parole || []).forEach(function (w) {
+          var k = vNorm(w);
+          if (k && d.indexOf(k) >= 0 && k.length > bestLen) { best = v; bestLen = k.length; }
+        });
+      });
+      if (best) byId[best.id].push(t);
+      else {
+        var key = tipo + "|" + d;
+        if (!unmatched[key]) unmatched[key] = { tipo: tipo, desc: t.desc, list: [] };
+        unmatched[key].list.push(t);
+      }
+    });
+    var cutoff = vAddMonths(today, -12);
+    var rows = state.voci.map(function (v) {
+      var pays = byId[v.id].filter(function (t) { return t.date <= today; }).sort(function (a, b) {
+        return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0);
+      });
+      var months = VOCI_FREQ[v.frequenza] || 1;
+      var r = { v: v, pays: pays, months: months, last: pays.length ? pays[pays.length - 1] : null,
+                next: null, lateDays: 0, ferma: false, perMonth: 0, total12: 0 };
+      pays.forEach(function (t) { if (t.date > cutoff) r.total12 += t.amount; });
+      if (r.last) {
+        r.next = vAddMonths(r.last.date, months);
+        var late = vDays(r.next, today);
+        r.lateDays = late > 0 ? late : 0;
+        r.ferma = vAddMonths(r.last.date, months * 2) < today; // nessun pagamento da oltre due periodi
+        var base = r.last.amount;
+        if (v.tipo === "bolletta") { // importo variabile: media degli ultimi pagamenti
+          var rec = pays.slice(-4);
+          base = rec.reduce(function (s, t) { return s + t.amount; }, 0) / rec.length;
+        }
+        r.perMonth = base / months;
+      }
+      return r;
+    });
+    return { rows: rows, unmatched: Object.keys(unmatched).map(function (k) { return unmatched[k]; }) };
+  }
+
+  function vRank(r) { return r.ferma ? 2 : (r.last ? 0 : 1); }
+  function vSortRows(rows) {
+    return rows.slice().sort(function (a, b) {
+      var ra = vRank(a), rb = vRank(b);
+      if (ra !== rb) return ra - rb;
+      if (ra === 0) return a.next < b.next ? -1 : (a.next > b.next ? 1 : 0);
+      if (ra === 2) return a.last.date < b.last.date ? 1 : -1;
+      return String(a.v.nome).localeCompare(String(b.v.nome), "it");
+    });
+  }
+
+  function vTile(label, value, sub) {
+    return '<div class="work-stat"><div class="work-stat-label">' + label + '</div><div class="work-stat-value">' +
+      fmtEUR.format(value) + '</div>' + (sub ? '<div class="voci-note" style="margin:0.15rem 0 0;">' + sub + '</div>' : '') + '</div>';
+  }
+
+  function vRowHtml(r) {
+    var v = r.v, today = todayISO();
+    var last = '<small>Ultimo pagamento</small>' + (r.last
+      ? fmtDate(r.last.date) + ' · <span class="amt">' + fmtEUR.format(r.last.amount) + '</span>'
+      : "Nessuno trovato");
+    var next = '<small>Prossima scadenza</small>';
+    if (!r.last) next += "—";
+    else if (r.ferma) next += '<span class="voce-stop">Ferma dal ' + fmtDate(r.last.date) + '</span>';
+    else if (r.lateDays > 5) next += '<span class="voce-late">Attesa il ' + fmtDate(r.next) + ' · da ' + r.lateDays + ' giorni</span>';
+    else {
+      var diff = vDays(today, r.next);
+      next += fmtDate(r.next) + ' · ' + (diff === 0 ? "oggi" : (diff > 0 ? "tra " + diff + (diff === 1 ? " giorno" : " giorni") : "da " + (-diff) + (diff === -1 ? " giorno" : " giorni")));
+    }
+    var month = r.last ? fmtEUR.format(r.perMonth) + '<small>al mese (stima)</small>' : "";
+    var hist = r.pays.slice().reverse().map(function (t) {
+      return '<tr><td>' + fmtDate(t.date) + '</td><td>' + escapeHtml(t.desc || "") + '</td><td>' + escapeHtml(t.metodo || "") +
+        '</td><td class="num">' + fmtEUR.format(t.amount) + '</td></tr>';
+    }).join("");
+    var body = '<div class="voce-body">' +
+      (v.note ? '<div>' + escapeHtml(v.note) + '</div>' : "") +
+      '<div class="voci-note">Cerca nei movimenti: ' + (v.parole || []).map(escapeHtml).join(", ") +
+        ' · pagato negli ultimi 12 mesi: <strong>' + fmtEUR.format(r.total12) + '</strong> · ' + r.pays.length + (r.pays.length === 1 ? " pagamento" : " pagamenti") + '</div>' +
+      (hist ? '<table><thead><tr><th>Data</th><th>Descrizione</th><th>Metodo</th><th style="text-align:right;">Importo</th></tr></thead><tbody>' + hist + '</tbody></table>'
+            : '<div class="voci-note">Nessun pagamento trovato nei movimenti con queste parole.</div>') +
+      '<div class="voce-actions"><button type="button" class="ghost-btn" data-act="edit" data-id="' + escapeHtml(v.id) + '">Modifica</button>' +
+      '<button type="button" class="ghost-btn" data-act="del" data-id="' + escapeHtml(v.id) + '">Elimina voce</button></div></div>';
+    return '<details class="voce' + (r.ferma ? " ferma" : "") + '" data-id="' + escapeHtml(v.id) + '"' + (vociOpen[v.id] ? " open" : "") + '>' +
+      '<summary><div><span class="voce-name">' + escapeHtml(v.nome) + '</span><span class="voce-freq">' + escapeHtml(VOCI_FREQ_LABEL[v.frequenza] || v.frequenza) + '</span></div>' +
+      '<div class="voce-cell">' + last + '</div><div class="voce-cell">' + next + '</div><div class="voce-month">' + month + '</div></summary>' + body + '</details>';
+  }
+
+  function vFormHtml() {
+    var cur = vociEditing === "new" ? (vociDraft || {}) : (state.voci.filter(function (v) { return String(v.id) === String(vociEditing); })[0] || {});
+    var tipo = cur.tipo || "abbonamento", freq = cur.frequenza || "mensile";
+    function opt(val, label, sel) { return '<option value="' + val + '"' + (val === sel ? " selected" : "") + '>' + label + '</option>'; }
+    return '<div class="voce-form" id="vociForm">' +
+      '<label>Tipo<select id="vfTipo">' + opt("abbonamento", "Abbonamento", tipo) + opt("bolletta", "Bolletta", tipo) + '</select></label>' +
+      '<label>Frequenza<select id="vfFreq">' + Object.keys(VOCI_FREQ_LABEL).map(function (k) { return opt(k, VOCI_FREQ_LABEL[k], freq); }).join("") + '</select></label>' +
+      '<label class="wide">Nome<input type="text" id="vfNome" maxlength="80" value="' + escapeHtml(cur.nome || "") + '" placeholder="Es. Netflix" /></label>' +
+      '<label class="wide">Parole da cercare nei movimenti<input type="text" id="vfParole" value="' + escapeHtml((cur.parole || []).join(", ")) + '" placeholder="Es. netflix, nflx" />' +
+        '<span class="voce-help">Separate da virgola: un pagamento con una di queste parole nella descrizione (categoria Abbonamenti o Bollette) viene collegato a questa voce.</span></label>' +
+      '<label class="wide">Note<input type="text" id="vfNote" maxlength="500" value="' + escapeHtml(cur.note || "") + '" placeholder="Facoltative" /></label>' +
+      '<div class="voce-actions wide"><button type="button" class="btn btn-sm" data-act="save">Salva</button>' +
+      '<button type="button" class="ghost-btn" data-act="cancel">Annulla</button></div></div>';
+  }
+
+  function renderVoci() {
+    var body = document.getElementById("vociBody"), warn = document.getElementById("vociWarning");
+    if (!body) return;
+    if (!state.vociOk) {
+      warn.style.display = "";
+      warn.textContent = "Questa pagina non è ancora attiva: serve eseguire una volta database/abbonamenti-PROPOSTA.sql nel SQL Editor di Supabase. Il resto dell'app funziona come prima.";
+      body.innerHTML = "";
+      return;
+    }
+    warn.style.display = "none";
+    var c = vociCompute();
+    vociUnmatchedList = c.unmatched;
+    var html = '<div class="card voci-block"><div class="voce-actions" style="margin-top:0;"><button type="button" class="btn btn-sm" data-act="new">+ Aggiungi voce</button></div>' +
+      (vociEditing ? vFormHtml() : "") + '</div>';
+    VOCI_TIPI.forEach(function (T) {
+      var rows = vSortRows(c.rows.filter(function (r) { return r.v.tipo === T.tipo; }));
+      var active = rows.filter(function (r) { return r.last && !r.ferma; });
+      var stopped = rows.filter(function (r) { return r.ferma; });
+      var month = active.reduce(function (s, r) { return s + r.perMonth; }, 0);
+      var total12 = rows.reduce(function (s, r) { return s + r.total12; }, 0);
+      html += '<div class="card voci-block"><h2 class="card-title"><span>' + T.titolo + '</span></h2>' +
+        '<div class="work-stats">' + vTile("Al mese (stima)", month, active.length + (active.length === 1 ? " voce attiva" : " voci attive")) +
+        vTile("All'anno (stima)", month * 12, "") + vTile("Pagato ultimi 12 mesi", total12, "") + '</div>' +
+        (stopped.length ? '<div class="voci-note">Le ' + stopped.length + (stopped.length === 1 ? " voce ferma (nessun pagamento da oltre due periodi) non è contata" : " voci ferme (nessun pagamento da oltre due periodi) non sono contate") +
+          ' nelle stime al mese e all\'anno; se riprendi a pagare torna attiva da sola.</div>' : "") +
+        (rows.length ? rows.map(vRowHtml).join("") : '<div class="tx-empty">' + T.vuoto + '</div>') + '</div>';
+    });
+    if (c.unmatched.length) {
+      html += '<div class="card voci-block"><h2 class="card-title"><span>Pagamenti da collegare</span></h2>' +
+        '<div class="voci-note">Uscite in Abbonamenti o Bollette che non corrispondono a nessuna voce. Creane una per seguirle qui.</div>' +
+        c.unmatched.map(function (u, i) {
+          var tot = u.list.reduce(function (s, t) { return s + t.amount; }, 0);
+          var last = u.list.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
+          return '<div class="voci-unmatched"><div><strong>' + escapeHtml(u.desc || "(senza descrizione)") + '</strong> · ' + (u.tipo === "bolletta" ? "Bollette" : "Abbonamenti") +
+            '<div class="voci-note" style="margin:0;">' + u.list.length + (u.list.length === 1 ? " pagamento" : " pagamenti") + ' · ultimo ' + fmtDate(last.date) + ' · totale ' + fmtEUR.format(tot) + '</div></div>' +
+            '<button type="button" class="ghost-btn" data-act="adopt" data-i="' + i + '">Crea voce</button></div>';
+        }).join("") + '</div>';
+    }
+    body.innerHTML = html;
+  }
+
+  function vConfirmError(err) { showToast("Non salvato: " + (err && err.message ? err.message : "errore"), true); }
+
+  (function bindVoci() {
+    var body = document.getElementById("vociBody");
+    if (!body) return;
+    body.addEventListener("toggle", function (e) {
+      var el = e.target;
+      if (el && el.classList && el.classList.contains("voce")) { if (el.open) vociOpen[el.getAttribute("data-id")] = true; else delete vociOpen[el.getAttribute("data-id")]; }
+    }, true);
+    body.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("[data-act]") : null;
+      if (!btn) return;
+      var act = btn.getAttribute("data-act"), id = btn.getAttribute("data-id");
+      if (act === "new") { vociEditing = "new"; vociDraft = null; renderVoci(); var f = document.getElementById("vfNome"); if (f) f.focus(); }
+      else if (act === "cancel") { vociEditing = null; vociDraft = null; renderVoci(); }
+      else if (act === "edit") { vociEditing = id; renderVoci(); var g = document.getElementById("vociForm"); if (g && g.scrollIntoView) g.scrollIntoView({ block: "center" }); }
+      else if (act === "adopt") {
+        var u = vociUnmatchedList[parseInt(btn.getAttribute("data-i"), 10)];
+        if (!u) return;
+        vociEditing = "new";
+        vociDraft = { tipo: u.tipo, nome: u.desc, frequenza: "mensile", parole: [vNorm(u.desc)], note: "" };
+        renderVoci();
+        var h = document.getElementById("vociForm"); if (h && h.scrollIntoView) h.scrollIntoView({ block: "center" });
+      }
+      else if (act === "del") {
+        var voce = state.voci.filter(function (v) { return String(v.id) === String(id); })[0];
+        if (!voce || !window.confirm("Eliminare la voce «" + voce.nome + "»? I movimenti restano dove sono.")) return;
+        sbFetch("/finanze_voci?id=eq." + encodeURIComponent(id), { method: "DELETE" }).then(function () {
+          state.voci = state.voci.filter(function (v) { return String(v.id) !== String(id); });
+          delete vociOpen[id];
+          renderVoci(); showToast("Voce eliminata");
+        }).catch(vConfirmError);
+      }
+      else if (act === "save") {
+        var nome = document.getElementById("vfNome").value.trim();
+        var parole = document.getElementById("vfParole").value.split(",").map(function (x) { return x.trim(); }).filter(Boolean);
+        if (!nome) { showToast("Scrivi il nome della voce", true); return; }
+        if (!parole.length) { showToast("Scrivi almeno una parola da cercare nei movimenti", true); return; }
+        if (parole.length > 12) { showToast("Al massimo 12 parole", true); return; }
+        var payload = { tipo: document.getElementById("vfTipo").value, nome: nome, frequenza: document.getElementById("vfFreq").value,
+                        parole: parole.map(vNorm).filter(Boolean), note: document.getElementById("vfNote").value.trim() };
+        if (!payload.parole.length) { showToast("Le parole non sono valide", true); return; }
+        if (vociEditing === "new") {
+          payload.ordine = state.voci.filter(function (v) { return v.tipo === payload.tipo; }).reduce(function (m, v) { return Math.max(m, v.ordine || 0); }, 0) + 1;
+          sbFetch("/finanze_voci", { method: "POST", body: payload, prefer: "return=representation" }).then(function (rows) {
+            state.voci.push(rows[0]); vSortVoci(); vociEditing = null; vociDraft = null; renderVoci(); showToast("Voce aggiunta");
+          }).catch(vConfirmError);
+        } else {
+          var editId = vociEditing;
+          sbFetch("/finanze_voci?id=eq." + encodeURIComponent(editId), { method: "PATCH", body: payload, prefer: "return=representation" }).then(function (rows) {
+            state.voci = state.voci.map(function (v) { return String(v.id) === String(editId) ? rows[0] : v; });
+            vSortVoci(); vociEditing = null; renderVoci(); showToast("Voce aggiornata");
+          }).catch(vConfirmError);
+        }
+      }
+    });
+  })();
+
   // ---------- Navigazione pagine (sidebar + barra mobile) ----------
-  var PAGE_TITLES = { dashboard: "Ciao Massimo", movimenti: "Movimenti", budget: "Budget", regali: "Regali", lavoro: "Lavoro" };
+  var PAGE_TITLES = { dashboard: "Ciao Massimo", movimenti: "Movimenti", budget: "Budget", regali: "Regali", lavoro: "Lavoro", voci: "Abbonamenti e bollette" };
   function goToPage(page) {
     if (page !== "movimenti" && editingTxId) cancelEdit();
     document.querySelectorAll(".page").forEach(function (el) {
