@@ -2473,22 +2473,27 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
 
   function vociCompute() {
     var today = todayISO();
-    var byId = {}, unmatched = {};
-    state.voci.forEach(function (v) { byId[v.id] = []; });
+    var byId = {}, excluded = {}, unmatched = {};
+    state.voci.forEach(function (v) { byId[v.id] = []; excluded[v.id] = []; });
     state.transactions.forEach(function (t) {
       if (t.type !== "uscita" || !isMassimo(t)) return;
       var cat = vNorm(t.category);
       var tipo = cat === "abbonamenti" ? "abbonamento" : (cat === "bollette" ? "bolletta" : null);
       if (!tipo) return;
-      var d = vNorm(t.desc), best = null, bestLen = 0;
+      var d = vNorm(t.desc), best = null, bestLen = 0, skipped = null, skippedLen = 0;
       state.voci.forEach(function (v) {
         if (v.tipo !== tipo) return;
-        (v.parole || []).forEach(function (w) {
-          var k = vNorm(w);
-          if (k && d.indexOf(k) >= 0 && k.length > bestLen) { best = v; bestLen = k.length; }
+        var words = (v.parole || []).map(vNorm).filter(Boolean);
+        // Una parola con il trattino davanti (es. «-ricarica») esclude da questa voce i pagamenti che la contengono.
+        var excl = words.some(function (k) { return k.charAt(0) === "-" && k.length > 1 && d.indexOf(k.slice(1)) >= 0; });
+        words.forEach(function (k) {
+          if (k.charAt(0) === "-" || d.indexOf(k) < 0) return;
+          if (excl) { if (k.length > skippedLen) { skipped = v; skippedLen = k.length; } }
+          else if (k.length > bestLen) { best = v; bestLen = k.length; }
         });
       });
       if (best) byId[best.id].push(t);
+      else if (skipped) excluded[skipped.id].push(t); // escluso dalla voce: non conta e non finisce tra i «da collegare»
       else {
         var key = tipo + "|" + d;
         if (!unmatched[key]) unmatched[key] = { tipo: tipo, desc: t.desc, list: [] };
@@ -2501,7 +2506,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
         return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0);
       });
       var months = VOCI_FREQ[v.frequenza] || 1;
-      var r = { v: v, pays: pays, months: months, last: pays.length ? pays[pays.length - 1] : null,
+      var r = { v: v, pays: pays, months: months, skipped: excluded[v.id], last: pays.length ? pays[pays.length - 1] : null,
                 next: null, lateDays: 0, ferma: false, perMonth: 0, total12: 0 };
       pays.forEach(function (t) { if (t.date > cutoff) r.total12 += t.amount; });
       if (r.last) {
@@ -2557,10 +2562,12 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     }).join("");
     var body = '<div class="voce-body">' +
       (v.note ? '<div>' + escapeHtml(v.note) + '</div>' : "") +
-      '<div class="voci-note">Cerca nei movimenti: ' + (v.parole || []).map(escapeHtml).join(", ") +
+      '<div class="voci-note">Cerca nei movimenti: ' + (v.parole || []).map(function (w) { return w.charAt(0) === "-" ? "non «" + escapeHtml(w.slice(1)) + "»" : escapeHtml(w); }).join(", ") +
         ' · pagato negli ultimi 12 mesi: <strong>' + fmtEUR.format(r.total12) + '</strong> · ' + r.pays.length + (r.pays.length === 1 ? " pagamento" : " pagamenti") + '</div>' +
       (hist ? '<table><thead><tr><th>Data</th><th>Descrizione</th><th>Metodo</th><th style="text-align:right;">Importo</th></tr></thead><tbody>' + hist + '</tbody></table>'
             : '<div class="voci-note">Nessun pagamento trovato nei movimenti con queste parole.</div>') +
+      (r.skipped.length ? '<div class="voci-note">Non contati (esclusi con «-»): ' + r.skipped.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).map(function (t) {
+        return escapeHtml(t.desc || "") + " " + fmtEUR.format(t.amount) + " (" + fmtDate(t.date) + ")"; }).join(" · ") + '</div>' : "") +
       '<div class="voce-actions"><button type="button" class="ghost-btn" data-act="edit" data-id="' + escapeHtml(v.id) + '">Modifica</button>' +
       '<button type="button" class="ghost-btn" data-act="del" data-id="' + escapeHtml(v.id) + '">Elimina voce</button></div></div>';
     return '<details class="voce' + (r.ferma ? " ferma" : "") + '" data-id="' + escapeHtml(v.id) + '"' + (vociOpen[v.id] ? " open" : "") + '>' +
@@ -2577,7 +2584,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
       '<label>Frequenza<select id="vfFreq">' + Object.keys(VOCI_FREQ_LABEL).map(function (k) { return opt(k, VOCI_FREQ_LABEL[k], freq); }).join("") + '</select></label>' +
       '<label class="wide">Nome<input type="text" id="vfNome" maxlength="80" value="' + escapeHtml(cur.nome || "") + '" placeholder="Es. Netflix" /></label>' +
       '<label class="wide">Parole da cercare nei movimenti<input type="text" id="vfParole" value="' + escapeHtml((cur.parole || []).join(", ")) + '" placeholder="Es. netflix, nflx" />' +
-        '<span class="voce-help">Separate da virgola: un pagamento con una di queste parole nella descrizione (categoria Abbonamenti o Bollette) viene collegato a questa voce.</span></label>' +
+        '<span class="voce-help">Separate da virgola: un pagamento con una di queste parole nella descrizione (categoria Abbonamenti o Bollette) viene collegato a questa voce. Con un trattino davanti la parola esclude: «very mobile, -ricarica» non conta le ricariche.</span></label>' +
       '<label class="wide">Note<input type="text" id="vfNote" maxlength="500" value="' + escapeHtml(cur.note || "") + '" placeholder="Facoltative" /></label>' +
       '<div class="voce-actions wide"><button type="button" class="btn btn-sm" data-act="save">Salva</button>' +
       '<button type="button" class="ghost-btn" data-act="cancel">Annulla</button></div></div>';
@@ -2665,7 +2672,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
         if (parole.length > 12) { showToast("Al massimo 12 parole", true); return; }
         var payload = { tipo: document.getElementById("vfTipo").value, nome: nome, frequenza: document.getElementById("vfFreq").value,
                         parole: parole.map(vNorm).filter(Boolean), note: document.getElementById("vfNote").value.trim() };
-        if (!payload.parole.length) { showToast("Le parole non sono valide", true); return; }
+        if (!payload.parole.some(function (w) { return w.charAt(0) !== "-" && w.length > 0; })) { showToast("Serve almeno una parola da cercare (senza trattino)", true); return; }
         if (vociEditing === "new") {
           payload.ordine = state.voci.filter(function (v) { return v.tipo === payload.tipo; }).reduce(function (m, v) { return Math.max(m, v.ordine || 0); }, 0) + 1;
           sbFetch("/finanze_voci", { method: "POST", body: payload, prefer: "return=representation" }).then(function (rows) {
