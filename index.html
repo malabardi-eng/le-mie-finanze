@@ -1215,7 +1215,7 @@
       <section class="page" id="page-riepiloghi">
         <div class="page-header">
           <h2>Riepiloghi</h2>
-          <p>Spese di Massimo, spese di Lucia e Regali, ciascuno per conto suo.</p>
+          <p>Spese di Massimo e spese di Lucia, ciascuno per conto suo, Regali compresi.</p>
         </div>
         <div class="dash-filter">
           <label>Mese <select class="dash-month"></select></label>
@@ -1227,7 +1227,7 @@
       <section class="page" id="page-totale">
         <div class="page-header">
           <h2>Totale generale</h2>
-          <p>Massimo + Lucia + Regali, senza contare nulla due volte.</p>
+          <p>Massimo + Lucia, senza contare nulla due volte.</p>
         </div>
         <div class="dash-filter">
           <label>Mese <select class="dash-month"></select></label>
@@ -1709,13 +1709,11 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
   var area = PERSONA_DEFAULT;
   try { var savedArea = localStorage.getItem("finanze-area"); if (savedArea === "Lucia") area = "Lucia"; } catch (e) {}
   function isMine(t) { return t.persona === area; }
-  // Area di Massimo: i suoi movimenti più i Regali pagati da Lucia (i Regali vivono solo qui).
-  // Area di Lucia: i suoi movimenti, senza Regali.
+  // Ogni area mostra tutti e solo i movimenti della propria persona, Regali compresi
+  // (dal 3 dicembre 2026 i Regali sono separati: quelli di Massimo da una parte, quelli di Lucia dall'altra).
   function inArea(t) {
     if (!hasPersonaColumn) return area === PERSONA_DEFAULT;
-    return area === "Lucia"
-      ? (t.persona === "Lucia" && !isGiftCategory(t.category))
-      : (t.persona !== "Lucia" || isGiftCategory(t.category));
+    return t.persona === area;
   }
   function areaTx() { return state.transactions.filter(inArea); }
   var workYear = parseInt(currentMonth.slice(0, 4), 10);
@@ -1949,7 +1947,7 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
 
   // ---------- Regali ----------
   function giftTransactions() {
-    return state.transactions.filter(function (t) { return t.type === "uscita" && isGiftCategory(t.category); });
+    return areaTx().filter(function (t) { return t.type === "uscita" && isGiftCategory(t.category); });
   }
 
   function fillSelect(sel, placeholder, values, current) {
@@ -2746,16 +2744,16 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
   }
 
   // ---------- Dashboard: riepiloghi e totale generale (solo spese) ----------
-  // Tre voci che non si sovrappongono: Massimo (senza Regali), Lucia (senza Regali) e Regali (di chiunque).
-  // Il totale è la somma delle tre: un regalo non si conta mai anche nella persona che lo ha pagato.
-  var DASH_GROUPS = ["Massimo", "Lucia", "Regali"];
-  var DASH_COL = { Massimo: "#2DD4BF", Lucia: "#E879D4", Regali: "#FFB020" };
+  // Due voci che non si sovrappongono: Massimo e Lucia, ciascuna con i propri Regali dentro.
+  // Il totale è la somma delle due: ogni spesa appartiene a una sola persona.
+  var DASH_GROUPS = ["Massimo", "Lucia"];
+  var DASH_COL = { Massimo: "#2DD4BF", Lucia: "#E879D4" };
   var dashYear = parseInt(currentMonth.slice(0, 4), 10);
   var dashMonth = parseInt(currentMonth.slice(5, 7), 10);   // 0 = tutto l'anno
-  function dashGroup(t) { return isGiftCategory(t.category) ? "Regali" : (t.persona === "Lucia" ? "Lucia" : "Massimo"); }
+  function dashGroup(t) { return t.persona === "Lucia" ? "Lucia" : "Massimo"; }
   function dashRows() {
     return state.transactions.filter(function (t) { return t.type === "uscita"; }).map(function (t) {
-      return { g: dashGroup(t), cat: t.category, amount: t.amount, y: parseInt(t.date.slice(0, 4), 10), m: parseInt(t.date.slice(5, 7), 10) };
+      return { g: dashGroup(t), gift: isGiftCategory(t.category), cat: t.category, amount: t.amount, y: parseInt(t.date.slice(0, 4), 10), m: parseInt(t.date.slice(5, 7), 10) };
     });
   }
   function dashInPeriod(r) { return r.y === dashYear && (dashMonth === 0 || r.m === dashMonth); }
@@ -2837,10 +2835,10 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     var html = '<div class="dash-grid">';
     DASH_GROUPS.forEach(function (g) {
       var list = byG[g], tot = dashSum(list);
-      html += '<div class="dash-card"><h3><span class="dash-dot" style="background:' + DASH_COL[g] + '"></span>' + (g === "Regali" ? "Regali" : "Spese di " + g) + '</h3>' +
+      html += '<div class="dash-card"><h3><span class="dash-dot" style="background:' + DASH_COL[g] + '"></span>' + ("Spese di " + g) + '</h3>' +
         '<div class="dash-big">' + dashEur(tot) + '</div>' +
         '<div class="dash-sub">' + dashLabel() + ' · ' + list.length + (list.length === 1 ? " spesa" : " spese") +
-        (g !== "Regali" ? " · senza Regali" : " · pagati da Massimo e da Lucia") + '</div>' +
+        ' · di cui Regali ' + dashEur(dashSum(list.filter(function (r) { return r.gift; }))) + '</div>' +
         '<div class="dash-title">Per categoria</div>' + (list.length ? dashSplit(list, dashEur(tot).replace(/\s?€/, "")) : '<div class="dash-empty">Nessuna spesa in questo periodo.</div>') +
         '<div class="dash-title">Andamento nei mesi ' + dashYear + '</div>' + dashBars(rows, [g]) + '</div>';
     });
@@ -2852,7 +2850,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     var yearTot = dashSum(yearRows);
     function pct(v) { return total > 0 ? Math.round(v / total * 100) + "% del totale" : "-"; }
     var h2 = '<div class="dash-tiles">' +
-      '<div class="dash-tile main"><div class="dash-lbl">Totale ' + dashLabel() + '</div><div class="dash-val">' + dashEur(total) + '</div><div class="dash-pct">Massimo + Lucia + Regali</div></div>' +
+      '<div class="dash-tile main"><div class="dash-lbl">Totale ' + dashLabel() + '</div><div class="dash-val">' + dashEur(total) + '</div><div class="dash-pct">Massimo + Lucia</div></div>' +
       '<div class="dash-tile"><div class="dash-lbl">Totale del mese</div><div class="dash-val">' + (monthTot === null ? "-" : dashEur(monthTot)) + '</div><div class="dash-pct">' + (monthTot === null ? "scegli un mese" : MONTH_NAMES[dashMonth - 1] + " " + dashYear) + '</div></div>' +
       '<div class="dash-tile"><div class="dash-lbl">Totale dell\'anno</div><div class="dash-val">' + dashEur(yearTot) + '</div><div class="dash-pct">' + dashYear + '</div></div>';
     DASH_GROUPS.forEach(function (g) {
@@ -2877,8 +2875,8 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     }
     var tv = DASH_GROUPS.map(function (g) { return dashSum(yearRows.filter(function (r) { return r.g === g; })); });
     tr += '<tr class="total"><td>Totale ' + dashYear + '</td>' + tv.map(function (v) { return "<td>" + dashEur(v) + "</td>"; }).join("") + "<td>" + dashEur(yearTot) + "</td></tr>";
-    h2 += '<div class="dash-card"><h3>Mese per mese ' + dashYear + '</h3><table class="dash-table"><thead><tr><th>Mese</th><th>Massimo</th><th>Lucia</th><th>Regali</th><th>Totale</th></tr></thead><tbody>' + tr + '</tbody></table>' +
-      '<div class="dash-note">Controllo: i Regali sono contati solo nella loro voce, mai anche nella persona che li ha pagati. Massimo + Lucia + Regali = Totale.</div></div>';
+    h2 += '<div class="dash-card"><h3>Mese per mese ' + dashYear + '</h3><table class="dash-table"><thead><tr><th>Mese</th><th>Massimo</th><th>Lucia</th><th>Totale</th></tr></thead><tbody>' + tr + '</tbody></table>' +
+      '<div class="dash-note">I Regali sono inclusi nella persona che li ha pagati e contati una volta sola. Massimo + Lucia = Totale.</div></div>';
     document.getElementById("totBody").innerHTML = h2;
   }
   document.addEventListener("change", function (e) {
@@ -3168,11 +3166,11 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     });
     document.getElementById("areaBadge").textContent = "Area " + area;
     document.getElementById("areaSwitch").hidden = !hasPersonaColumn && area === PERSONA_DEFAULT;
-    document.querySelectorAll('.nav-btn[data-page=regali], .nav-btn[data-page=voci], .nav-btn[data-page=riepiloghi], .nav-btn[data-page=totale]').forEach(function (b) {
+    document.querySelectorAll('.nav-btn[data-page=voci], .nav-btn[data-page=riepiloghi], .nav-btn[data-page=totale]').forEach(function (b) {
       b.hidden = area !== PERSONA_DEFAULT;
     });
     var page = currentPage();
-    if (area !== PERSONA_DEFAULT && (page === "regali" || page === "voci" || page === "riepiloghi" || page === "totale")) page = "dashboard";
+    if (area !== PERSONA_DEFAULT && (page === "voci" || page === "riepiloghi" || page === "totale")) page = "dashboard";
     goToPage(page);
   }
   document.getElementById("areaSwitch").addEventListener("click", function (e) {
@@ -3252,10 +3250,8 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     document.getElementById("workFields").classList.toggle("show", showWork);
     document.getElementById("txPersonaField").hidden = !personaChoiceVisible();
   }
-  // La scelta Massimo/Lucia esiste solo per i Regali, nell'area di Massimo.
-  function personaChoiceVisible() {
-    return hasPersonaColumn && area === PERSONA_DEFAULT && currentTxType === "uscita" && isGiftCategory(document.getElementById("txCategory").value);
-  }
+  // Nessuna scelta Massimo/Lucia: ogni spesa, Regali compresi, è della persona dell'area in cui si registra.
+  function personaChoiceVisible() { return false; }
   function clearGiftFields() {
     document.getElementById("giftTo").value = "";
     document.getElementById("giftWhat").value = "";
