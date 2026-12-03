@@ -306,6 +306,38 @@
   :root[data-area="Lucia"] { --accent: #B63FA5; --accent-soft: rgba(182,63,165,0.14); }
   :root[data-area="Massimo"][data-theme="dark"] { --accent: #2DD4BF; --accent-soft: rgba(45,212,191,0.16); --on-accent: #06110F; }
   :root[data-area="Lucia"][data-theme="dark"] { --accent: #E879D4; --accent-soft: rgba(232,121,212,0.17); --on-accent: #1A0615; }
+  /* Finestre (popup): categoria e modulo spesa */
+  body.modal-open { overflow: hidden; }
+  .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,0.62); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
+  .modal-back.top { z-index: 1100; }
+  .modal-card { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 24px; width: 100%; max-width: 780px; max-height: 92vh; overflow: auto; padding: 1.3rem 1.4rem; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.9rem; }
+  .modal-head h3 { margin: 0; font-size: 1.25rem; display: flex; align-items: center; gap: 0.5rem; }
+  .modal-x { border: 1px solid var(--border); background: var(--surface-2); color: var(--text); width: 36px; height: 36px; border-radius: 99px; font-size: 1.2rem; cursor: pointer; line-height: 1; }
+  .modal-foot { display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem; flex-wrap: wrap; }
+  .modal-foot .spacer { flex: 1; }
+  .btn-danger-soft { background: var(--danger-soft); color: var(--danger); border: 1px solid transparent; }
+  .cat-modal-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.7rem; }
+  .cat-modal-total { font-size: 1.7rem; font-weight: 800; margin: 0.2rem 0 0.7rem; }
+  .cat-modal-total small { font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-left: 0.4rem; }
+  .cat-row { cursor: pointer; }
+  .cat-row:hover td { background: var(--surface-2); }
+  .cat-ico { font-size: 0.8rem; color: var(--text-muted); margin-left: 0.35rem; white-space: nowrap; }
+  [data-open-cat] { cursor: pointer; }
+  .cat-name-text[data-open-cat]:hover, .legend-item[data-open-cat]:hover .legend-name { text-decoration: underline; }
+  .tx-note-field { margin-top: 0.8rem; }
+  .tx-note-field textarea { width: 100%; min-height: 110px; resize: vertical; padding: 0.7rem 0.8rem; border-radius: 14px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; box-sizing: border-box; }
+  .tx-files { margin-top: 0.8rem; }
+  .tx-files-title { font-weight: 700; margin-bottom: 0.4rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .tx-file { display: flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.7rem; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 0.35rem; background: var(--surface-2); flex-wrap: wrap; }
+  .tx-file-name { flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tx-file small { color: var(--text-muted); }
+  .tx-file.pending { border-style: dashed; }
+  .tx-files-off { color: var(--text-muted); font-size: 0.88rem; }
+  .modal-card .tx-form { grid-template-columns: 1fr 1fr; align-items: end; }
+  .modal-card .gift-fields, .modal-card .work-fields { margin-bottom: 0.4rem; }
+  @media (max-width: 560px) { .modal-card .tx-form, .modal-card .gift-fields.show { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .modal-back { padding: 0; align-items: flex-end; } .modal-card { border-radius: 24px 24px 0 0; max-height: 94vh; padding: 1.1rem 1rem; } }
   .area-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 99px; padding: 3px; background: var(--surface); gap: 2px; }
   .area-switch button { border: 0; background: transparent; color: var(--text-muted); font: 600 0.85rem var(--font-body); padding: 0.35rem 0.9rem; border-radius: 99px; cursor: pointer; }
   .area-switch button.active { background: var(--accent); color: #fff; }
@@ -981,79 +1013,9 @@
         <div class="page-header">
           <h2>Movimenti</h2>
           <p>Aggiungi un movimento e consulta la cronologia del mese.</p>
+          <button type="button" class="btn btn-primary" id="openAddBtn">+ Aggiungi spesa</button>
         </div>
         <div class="card">
-          <div class="tx-form">
-            <div class="field">
-              <label for="txDate">Data</label>
-              <input type="date" id="txDate" />
-            </div>
-            <div class="field">
-              <label for="txDesc">Descrizione</label>
-              <input type="text" id="txDesc" placeholder="Es. Spesa al supermercato" />
-            </div>
-            <div class="field">
-              <label for="txCategory" id="txCategoryLabel">Categoria</label>
-              <input type="text" id="txCategory" list="txCategoryList" placeholder="Scegli o scrivi (es. Lucia, ADI…)" autocomplete="off" />
-              <datalist id="txCategoryList"></datalist>
-            </div>
-            <div class="field">
-              <label for="txMetodo">Metodo</label>
-              <input type="text" id="txMetodo" list="txMetodoList" placeholder="Contanti, Banca, PayPal…" autocomplete="off" />
-              <datalist id="txMetodoList"></datalist>
-            </div>
-            <div class="field">
-              <label for="txAmount">Importo €</label>
-              <input type="number" step="0.01" min="0" id="txAmount" placeholder="0,00" />
-            </div>
-            <div class="field">
-              <label>Tipo</label>
-              <div class="type-toggle" id="txTypeToggle">
-                <button type="button" class="active entrata" data-type="entrata">Entrata</button>
-                <button type="button" class="uscita" data-type="uscita">Uscita</button>
-              </div>
-            </div>
-            <div class="field" id="txPersonaField" hidden>
-              <label>Chi ha pagato il regalo</label>
-              <div class="type-toggle" id="txPersonaToggle">
-                <button type="button" class="active persona" data-persona="Massimo">Massimo</button>
-                <button type="button" class="persona" data-persona="Lucia">Lucia</button>
-              </div>
-            </div>
-            <div class="field">
-              <label>&nbsp;</label>
-              <div style="display:flex; gap:0.4rem;">
-                <button class="btn btn-primary" id="addTxBtn">Aggiungi</button>
-                <button class="btn btn-sm" id="cancelEditBtn" type="button" style="display:none;">Annulla</button>
-              </div>
-            </div>
-          </div>
-          <div class="gift-fields" id="giftFields">
-            <div class="gift-fields-title">🎁 Dettagli del regalo</div>
-            <div class="field">
-              <label for="giftTo">A chi</label>
-              <input type="text" id="giftTo" list="giftToList" placeholder="Es. Ele, Filo…" autocomplete="off" />
-              <datalist id="giftToList"></datalist>
-            </div>
-            <div class="field">
-              <label for="giftWhat">Cosa</label>
-              <input type="text" id="giftWhat" placeholder="Es. Scarpe, buono King Sport…" autocomplete="off" />
-            </div>
-            <div class="field">
-              <label for="giftOccasion">Occasione</label>
-              <input type="text" id="giftOccasion" list="giftOccasionList" placeholder="Compleanno, Natale…" autocomplete="off" />
-              <datalist id="giftOccasionList"></datalist>
-            </div>
-          </div>
-          <div class="work-fields" id="workFields">
-            <div class="gift-fields-title">💼 Tipo di spesa di lavoro</div>
-            <div class="work-type-chips" id="workTypeChips"></div>
-            <div class="field">
-              <label for="workType">Tipo (scegli sopra o scrivine uno nuovo)</label>
-              <input type="text" id="workType" list="workTypeList" placeholder="Es. Pranzo o cena, Viaggio…" autocomplete="off" />
-              <datalist id="workTypeList"></datalist>
-            </div>
-          </div>
           <div class="tx-filter-row">
             <input type="search" id="txSearch" placeholder="Cerca nella descrizione…" />
             <select id="txCategoryFilter">
@@ -1076,7 +1038,7 @@
               </thead>
               <tbody id="txTableBody"></tbody>
             </table>
-            <div class="tx-empty" id="txEmpty" style="display:none;">Nessun movimento in questo mese. Aggiungine uno qui sopra.</div>
+            <div class="tx-empty" id="txEmpty" style="display:none;">Nessun movimento in questo mese. Aggiungine uno con il pulsante Aggiungi spesa.</div>
           </div>
           <div class="tx-filter-total" id="txFilterSummary" style="display:none;"></div>
         </div>
@@ -1193,6 +1155,117 @@
   </div>
 </div>
 
+    <div class="modal-back top" id="txModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="txModalTitle">
+        <div class="modal-head"><h3 id="txModalTitle">Aggiungi spesa</h3><button type="button" class="modal-x" id="txModalClose" aria-label="Chiudi">×</button></div>
+          <div class="tx-form">
+            <div class="field">
+              <label for="txDate">Data</label>
+              <input type="date" id="txDate" />
+            </div>
+            <div class="field">
+              <label for="txDesc">Descrizione</label>
+              <input type="text" id="txDesc" placeholder="Es. Spesa al supermercato" />
+            </div>
+            <div class="field">
+              <label for="txCategory" id="txCategoryLabel">Categoria</label>
+              <input type="text" id="txCategory" list="txCategoryList" placeholder="Scegli o scrivi (es. Lucia, ADI…)" autocomplete="off" />
+              <datalist id="txCategoryList"></datalist>
+            </div>
+            <div class="field">
+              <label for="txMetodo">Metodo</label>
+              <input type="text" id="txMetodo" list="txMetodoList" placeholder="Contanti, Banca, PayPal…" autocomplete="off" />
+              <datalist id="txMetodoList"></datalist>
+            </div>
+            <div class="field">
+              <label for="txAmount">Importo €</label>
+              <input type="number" step="0.01" min="0" id="txAmount" placeholder="0,00" />
+            </div>
+            <div class="field">
+              <label>Tipo</label>
+              <div class="type-toggle" id="txTypeToggle">
+                <button type="button" class="active entrata" data-type="entrata">Entrata</button>
+                <button type="button" class="uscita" data-type="uscita">Uscita</button>
+              </div>
+            </div>
+            <div class="field" id="txPersonaField" hidden>
+              <label>Chi ha pagato il regalo</label>
+              <div class="type-toggle" id="txPersonaToggle">
+                <button type="button" class="active persona" data-persona="Massimo">Massimo</button>
+                <button type="button" class="persona" data-persona="Lucia">Lucia</button>
+              </div>
+            </div>
+          </div>
+          <div class="gift-fields" id="giftFields">
+            <div class="gift-fields-title">🎁 Dettagli del regalo</div>
+            <div class="field">
+              <label for="giftTo">A chi</label>
+              <input type="text" id="giftTo" list="giftToList" placeholder="Es. Ele, Filo…" autocomplete="off" />
+              <datalist id="giftToList"></datalist>
+            </div>
+            <div class="field">
+              <label for="giftWhat">Cosa</label>
+              <input type="text" id="giftWhat" placeholder="Es. Scarpe, buono King Sport…" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="giftOccasion">Occasione</label>
+              <input type="text" id="giftOccasion" list="giftOccasionList" placeholder="Compleanno, Natale…" autocomplete="off" />
+              <datalist id="giftOccasionList"></datalist>
+            </div>
+          </div>
+          <div class="work-fields" id="workFields">
+            <div class="gift-fields-title">💼 Tipo di spesa di lavoro</div>
+            <div class="work-type-chips" id="workTypeChips"></div>
+            <div class="field">
+              <label for="workType">Tipo (scegli sopra o scrivine uno nuovo)</label>
+              <input type="text" id="workType" list="workTypeList" placeholder="Es. Pranzo o cena, Viaggio…" autocomplete="off" />
+              <datalist id="workTypeList"></datalist>
+            </div>
+          </div>
+          <div class="tx-note-field field">
+            <label for="txNote">Note</label>
+            <textarea id="txNote" placeholder="Appunti liberi su questo movimento" maxlength="5000"></textarea>
+          </div>
+          <div class="tx-files" id="txFilesWrap">
+            <div class="tx-files-title">Allegati PDF <button type="button" class="btn btn-sm" id="txFileAdd">+ Aggiungi PDF</button><input type="file" id="txFileInput" accept="application/pdf,.pdf" multiple hidden /></div>
+            <div id="txFiles"></div>
+          </div>
+          <div class="modal-foot">
+            <button type="button" class="btn btn-danger-soft" id="txDeleteBtn" style="display:none;">Elimina</button>
+            <span class="spacer"></span>
+            <button class="btn btn-sm" id="cancelEditBtn" type="button">Annulla</button>
+            <button class="btn btn-primary" id="addTxBtn">Aggiungi</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-back" id="catModal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+        <div class="modal-head"><h3 id="catModalTitle"></h3><button type="button" class="modal-x" id="catModalClose" aria-label="Chiudi">×</button></div>
+        <div class="cat-modal-bar">
+          <div class="area-switch" id="catPeriod" role="group" aria-label="Periodo">
+            <button type="button" class="active" data-period="mese">Mese</button>
+            <button type="button" data-period="anno">Anno</button>
+            <button type="button" data-period="tutto">Tutto</button>
+          </div>
+          <div style="display:flex;gap:0.4rem;align-items:center;">
+            <button type="button" class="btn btn-sm" id="catPrev" aria-label="Mese precedente">‹</button>
+            <span id="catPeriodLabel" style="font-weight:600;"></span>
+            <button type="button" class="btn btn-sm" id="catNext" aria-label="Mese successivo">›</button>
+          </div>
+          <button type="button" class="btn btn-primary" id="catAddBtn">+ Aggiungi</button>
+        </div>
+        <div class="cat-modal-total" id="catTotal"></div>
+        <div class="tx-table-wrap">
+          <table class="tx-table">
+            <thead><tr><th>Data</th><th>Descrizione</th><th style="text-align:right;">Importo</th></tr></thead>
+            <tbody id="catRows"></tbody>
+          </table>
+          <div class="tx-empty" id="catEmpty" style="display:none;">Nessun movimento in questo periodo.</div>
+        </div>
+      </div>
+    </div>
+
 <nav class="bottom-nav" id="bottomNav">
   <button type="button" class="nav-btn active" data-page="dashboard">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.6"></rect><rect x="14" y="3" width="7" height="7" rx="1.6"></rect><rect x="3" y="14" width="7" height="7" rx="1.6"></rect><rect x="14" y="14" width="7" height="7" rx="1.6"></rect></svg>
@@ -1247,7 +1320,7 @@
     return {
       token,
       async request(path, opts = {}) {
-        if (!/^\/(finanze_(categorie|impostazioni|metodi|movimenti|voci)|habit_(activities|entries|office_days|diario_days|diario_photos|impostazioni))(\?|$)/.test(path)) throw new Error('Percorso non valido.');
+        if (!/^\/(finanze_(categorie|impostazioni|metodi|movimenti|voci|allegati)|habit_(activities|entries|office_days|diario_days|diario_photos|impostazioni))(\?|$)/.test(path)) throw new Error('Percorso non valido.');
         const method=(opts.method || 'GET').toUpperCase();
         if (!['GET','POST','PATCH','DELETE'].includes(method)) throw new Error('Metodo non consentito.');
         if (method !== 'GET' && !config.allowMutations) {
@@ -1266,6 +1339,19 @@
         }
         if(res.status===204) return null;
         const body=await res.text();return body?JSON.parse(body):null;
+      },
+      // File PDF privati: solo nello spazio «finanze-allegati» (mai quello di Habit Tracker).
+      async file(action, key, extra = {}) {
+        if (typeof key !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.pdf$/.test(key)) throw new Error('Percorso non valido.');
+        if (!['upload','url','remove'].includes(action)) throw new Error('Metodo non consentito.');
+        if (action !== 'url' && !config.allowMutations) throw new Error('Versione di verifica: il salvataggio non è ancora attivo.');
+        try { await token(); } catch (error) { if(config.onAuthFailure) config.onAuthFailure(); throw error; }
+        const bucket = client.storage.from('finanze-allegati');
+        const result = action === 'upload' ? await bucket.upload(key, extra.body, { contentType: 'application/pdf', upsert: false })
+          : action === 'url' ? await bucket.createSignedUrl(key, 300, extra.download ? { download: extra.download } : undefined)
+          : await bucket.remove([key]);
+        if (result.error) throw new Error('Operazione sul file non riuscita. Riprova tra poco.');
+        return action === 'url' ? result.data.signedUrl : null;
       },
       identity: () => identity
     };
@@ -1519,6 +1605,9 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
   // Supabase (vedi finanze-persona-PROPOSTA.sql). I movimenti di Lucia contano nei
   // totali del mese ma non nel saldo né nel conto Altro, che sono i conti di Massimo.
   var hasPersonaColumn = false;
+  // Note e allegati PDF: attivi dopo database/finanze-allegati-PROPOSTA.sql.
+  var hasNoteColumn = false;
+  var hasAllegati = false;
   var PERSONA_DEFAULT = "Massimo";
   var currentTxPersona = PERSONA_DEFAULT;
   var filterPersona = "";
@@ -1578,6 +1667,8 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
       if(offset===0) hasReimbColumn=rows.length>0 && Object.prototype.hasOwnProperty.call(rows[0],'lavoro_rimborsato');
       // La colonna persona c'è solo dopo finanze-persona-PROPOSTA.sql.
       if(offset===0) hasPersonaColumn=rows.length>0 && Object.prototype.hasOwnProperty.call(rows[0],'persona');
+      // La colonna note c'è solo dopo finanze-allegati-PROPOSTA.sql.
+      if(offset===0) hasNoteColumn=rows.length>0 && Object.prototype.hasOwnProperty.call(rows[0],'note');
       result.push(...rows); if(rows.length<500)return result;
     }
   }
@@ -1590,7 +1681,9 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
       sbFetch("/finanze_impostazioni?select=saldo_iniziale&id=eq.1"),
       sbFetch("/finanze_metodi?select=nome,ordine&order=ordine.asc").catch(function () { return []; }),
       // Senza la tabella (abbonamenti-PROPOSTA.sql non ancora eseguito) la pagina mostra solo un avviso.
-      sbFetch("/finanze_voci?select=*&order=tipo.asc,ordine.asc,nome.asc").then(function (rows) { return rows || []; }).catch(function () { return null; })
+      sbFetch("/finanze_voci?select=*&order=tipo.asc,ordine.asc,nome.asc").then(function (rows) { return rows || []; }).catch(function () { return null; }),
+      // Senza la tabella (finanze-allegati-PROPOSTA.sql non ancora eseguito) gli allegati restano spenti.
+      sbFetch("/finanze_allegati?select=*&order=creato_il.asc").then(function (rows) { return rows || []; }).catch(function () { return null; })
     ]).then(function (results) {
       var categorie = results[0], movimenti = results[1], impostazioni = results[2], metodi = results[3];
       state.categories = categorie.map(function (c) { return c.nome; });
@@ -1603,6 +1696,8 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
       state.metodi = metodi.map(function (m) { return m.nome; });
       state.vociOk = results[4] !== null;
       state.voci = results[4] || [];
+      hasAllegati = results[5] !== null;
+      state.allegati = results[5] || [];
       setSyncStatus("ok", "Sincronizzato");
       return state;
     }).catch(function (err) {
@@ -1618,7 +1713,8 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
       id: m.id, date: m.data, desc: m.descrizione, category: m.categoria, amount: Number(m.importo), type: m.tipo, metodo: m.metodo || "",
       giftTo: m.regalo_a || "", giftWhat: m.regalo_cosa || "", giftOccasion: m.regalo_occasione || "",
       workType: m.lavoro_tipo || "", reimbursedOn: m.lavoro_rimborsato || "",
-      persona: m.persona || PERSONA_DEFAULT
+      persona: m.persona || PERSONA_DEFAULT,
+      note: m.note || ""
     };
   }
 
@@ -1694,6 +1790,7 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
     renderWork();
     renderPersons();
     renderVoci();
+    renderCatModal();
   }
 
   // ---------- Chi ha sostenuto le spese (Massimo / Lucia) ----------
@@ -2337,7 +2434,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
       row.innerHTML =
         '<div class="budget-row-top">' +
           '<div class="budget-name" data-name-wrap="' + escapeHtml(cat) + '"><span class="cat-dot" style="background:' + catColor(cat) + '"></span>' +
-            '<span class="cat-name-text">' + escapeHtml(cat) + '</span>' +
+            '<span class="cat-name-text" data-open-cat="' + escapeHtml(cat) + '" title="Apri le spese di questa categoria">' + escapeHtml(cat) + '</span>' +
             '<button class="cat-rename" data-rename="' + escapeHtml(cat) + '" title="Rinomina categoria">✎</button>' +
             '<button class="cat-remove" data-cat="' + escapeHtml(cat) + '" title="Rimuovi categoria">×</button></div>' +
           '<div class="budget-figures">' + fmtEUR.format(spent) + ' su € <input type="number" step="10" min="0" data-cat-budget="' + escapeHtml(cat) + '" value="' + (budget || "") + '" placeholder="0" /></div>' +
@@ -2453,7 +2550,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
       '</svg>';
 
     var legend = '<div class="legend">' + cats.map(function (cat) {
-      return '<div class="legend-item"><span class="cat-dot" style="background:' + catColor(cat) + '"></span>' +
+      return '<div class="legend-item" data-open-cat="' + escapeHtml(cat) + '"><span class="cat-dot" style="background:' + catColor(cat) + '"></span>' +
         '<span class="legend-name">' + escapeHtml(cat) + '</span>' +
         '<span class="legend-value">' + fmtEUR.format(byCat[cat]) + '</span></div>';
     }).join("") + '</div>';
@@ -2526,7 +2623,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     if (list.length === 0) {
       tbody.innerHTML = "";
       empty.style.display = "block";
-      empty.textContent = filtering ? "Nessun movimento corrisponde al filtro." : "Nessun movimento in questo mese. Aggiungine uno qui sopra.";
+      empty.textContent = filtering ? "Nessun movimento corrisponde al filtro." : "Nessun movimento in questo mese. Aggiungine uno con il pulsante Aggiungi spesa.";
       return;
     }
     empty.style.display = "none";
@@ -2535,7 +2632,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
       return '<tr>' +
         '<td class="tx-date">' + fmtDate(t.date) + '</td>' +
         '<td>' + escapeHtml(t.desc || "-") + giftSubline(t) + workSubline(t) + '</td>' +
-        '<td><span class="tx-cat-pill"><span class="cat-dot" style="background:' + catColor(t.category) + '"></span>' + escapeHtml(t.category) + '</span></td>' +
+        '<td><span class="tx-cat-pill" data-open-cat="' + escapeHtml(t.category) + '"><span class="cat-dot" style="background:' + catColor(t.category) + '"></span>' + escapeHtml(t.category) + '</span></td>' +
         '<td>' + (t.metodo ? '<span class="tx-metodo-pill">' + escapeHtml(t.metodo) + '</span>' : '<span class="tx-metodo-empty">-</span>') + '</td>' +
         '<td class="tx-amount ' + t.type + '">' + (t.type === "entrata" ? "+" : "−") + fmtEUR.format(t.amount).replace("€", "").trim() + " €</td>" +
         '<td class="tx-actions-cell"><button class="tx-edit" data-id="' + t.id + '" title="Modifica movimento">✎</button><button class="tx-del" data-id="' + t.id + '" title="Elimina movimento">✕</button></td>' +
@@ -2551,15 +2648,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     });
 
     tbody.querySelectorAll(".tx-del").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var id = btn.getAttribute("data-id");
-        if (editingTxId && String(editingTxId) === id) cancelEdit();
-        state.transactions = state.transactions.filter(function (t) { return String(t.id) !== id; });
-        renderAll();
-        sbFetch("/finanze_movimenti?id=eq." + encodeURIComponent(id), { method: "DELETE" })
-          .then(function () { showToast("Movimento eliminato"); })
-          .catch(function () { showToast("Errore nell'eliminare il movimento", true); });
-      });
+      btn.addEventListener("click", function () { deleteTx(btn.getAttribute("data-id")); });
     });
   }
 
@@ -2941,6 +3030,204 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
   document.getElementById("txCategory").addEventListener("input", updateGiftFields);
   document.getElementById("txCategory").addEventListener("change", updateGiftFields);
 
+  // ---------- Finestre (popup) ----------
+  var FILE_MAX = 10 * 1024 * 1024;
+  var txFilesPending = [];
+  function modalOpen(id) { document.getElementById(id).hidden = false; document.body.classList.add("modal-open"); }
+  function modalClose(id) {
+    document.getElementById(id).hidden = true;
+    if (!document.querySelector(".modal-back:not([hidden])")) document.body.classList.remove("modal-open");
+  }
+  function openTxModal() {
+    document.getElementById("txModalTitle").textContent = editingTxId ? "Modifica movimento" : "Aggiungi spesa";
+    document.getElementById("txDeleteBtn").style.display = editingTxId ? "inline-flex" : "none";
+    document.getElementById("addTxBtn").textContent = editingTxId ? "Salva modifiche" : "Aggiungi";
+    renderTxFiles();
+    modalOpen("txModal");
+  }
+  function closeTxModal() { cancelEdit(); modalClose("txModal"); }
+  // Nuova spesa: parte come uscita, con la categoria già scelta se arriva da un popup di categoria.
+  function openAddTx(category) {
+    cancelEdit();
+    currentTxType = "uscita";
+    setTxTypeToggle("uscita");
+    if (category) document.getElementById("txCategory").value = category;
+    updateCategoryHint();
+    updateGiftFields();
+    openTxModal();
+  }
+  function allegatiOf(id) { return state.allegati.filter(function (a) { return String(a.movimento_id) === String(id); }); }
+  function newUuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+  function fmtSize(n) { return n >= 1048576 ? (n / 1048576).toFixed(1).replace(".", ",") + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+  function renderTxFiles() {
+    var box = document.getElementById("txFiles");
+    var addBtn = document.getElementById("txFileAdd");
+    if (!hasAllegati) {
+      addBtn.hidden = true;
+      box.innerHTML = '<div class="tx-files-off">Gli allegati si attivano dopo l\'aggiornamento del database (file finanze-allegati-PROPOSTA.sql).</div>';
+      return;
+    }
+    addBtn.hidden = false;
+    var html = "";
+    if (editingTxId) {
+      allegatiOf(editingTxId).forEach(function (a) {
+        html += '<div class="tx-file" data-file-id="' + escapeHtml(a.id) + '"><span class="tx-file-name">📄 ' + escapeHtml(a.nome) + '</span><small>' + fmtSize(Number(a.dimensione) || 0) + '</small>' +
+          '<button type="button" class="btn btn-sm" data-file-act="open">Apri</button>' +
+          '<button type="button" class="btn btn-sm" data-file-act="download">Scarica</button>' +
+          '<button type="button" class="btn btn-sm btn-danger-soft" data-file-act="del">Elimina</button></div>';
+      });
+    }
+    txFilesPending.forEach(function (f, i) {
+      html += '<div class="tx-file pending" data-pend="' + i + '"><span class="tx-file-name">📄 ' + escapeHtml(f.name) + '</span><small>' + fmtSize(f.size) + ' · da caricare al salvataggio</small>' +
+        '<button type="button" class="btn btn-sm" data-file-act="unpend">Togli</button></div>';
+    });
+    box.innerHTML = html || '<div class="tx-files-off">Nessun allegato.</div>';
+  }
+  document.getElementById("txFileAdd").addEventListener("click", function () { document.getElementById("txFileInput").click(); });
+  document.getElementById("txFileInput").addEventListener("change", function () {
+    Array.prototype.forEach.call(this.files, function (f) {
+      if (!/\.pdf$/i.test(f.name) && f.type !== "application/pdf") { showToast("«" + f.name + "» non è un PDF", true); return; }
+      if (f.size > FILE_MAX) { showToast("«" + f.name + "» supera i 10 MB", true); return; }
+      if (f.size < 1) { showToast("«" + f.name + "» è vuoto", true); return; }
+      txFilesPending.push(f);
+    });
+    this.value = "";
+    renderTxFiles();
+  });
+  document.getElementById("txFiles").addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-file-act]");
+    if (!btn) return;
+    var act = btn.getAttribute("data-file-act");
+    var row = btn.closest(".tx-file");
+    if (act === "unpend") { txFilesPending.splice(parseInt(row.getAttribute("data-pend"), 10), 1); renderTxFiles(); return; }
+    var fid = row.getAttribute("data-file-id");
+    var file = state.allegati.filter(function (a) { return String(a.id) === fid; })[0];
+    if (!file) return;
+    if (act === "del") {
+      if (!confirm("Eliminare l'allegato «" + file.nome + "»?")) return;
+      personalAccess.file("remove", file.percorso)
+        .then(function () { return sbFetch("/finanze_allegati?id=eq." + encodeURIComponent(fid), { method: "DELETE" }); })
+        .then(function () {
+          state.allegati = state.allegati.filter(function (a) { return String(a.id) !== fid; });
+          renderTxFiles(); renderAll(); showToast("Allegato eliminato");
+        })
+        .catch(function () { showToast("Errore nell'eliminare l'allegato", true); });
+      return;
+    }
+    personalAccess.file("url", file.percorso, act === "download" ? { download: file.nome } : {})
+      .then(function (url) {
+        var a = document.createElement("a");
+        a.href = url; a.target = "_blank"; a.rel = "noopener";
+        if (act === "download") a.download = file.nome;
+        document.body.appendChild(a); a.click(); a.remove();
+      })
+      .catch(function () { showToast("Errore nell'aprire l'allegato", true); });
+  });
+  // Carica i PDF scelti (uno alla volta) e li collega al movimento; non fallisce mai: avvisa e basta.
+  function uploadPendingFiles(movId, files) {
+    if (!files.length || !hasAllegati) return Promise.resolve();
+    var chain = Promise.resolve(), failed = 0;
+    files.forEach(function (f) {
+      chain = chain.then(function () {
+        var key = newUuid() + ".pdf";
+        return personalAccess.file("upload", key, { body: f })
+          .then(function () {
+            return sbFetch("/finanze_allegati", { method: "POST", prefer: "return=representation",
+              body: { movimento_id: movId, nome: f.name.slice(0, 255), percorso: key, dimensione: f.size } })
+              .catch(function (err) { personalAccess.file("remove", key).catch(function () {}); throw err; });
+          })
+          .then(function (rows) { if (rows && rows[0]) state.allegati.push(rows[0]); })
+          .catch(function () { failed++; });
+      });
+    });
+    return chain.then(function () {
+      renderAll();
+      showToast(failed ? failed + (failed === 1 ? " allegato non caricato" : " allegati non caricati") :
+        (files.length === 1 ? "Allegato caricato" : files.length + " allegati caricati"), !!failed);
+    });
+  }
+  function deleteTx(id) {
+    if (!confirm("Eliminare questo movimento? L'operazione non si può annullare.")) return;
+    var files = allegatiOf(id);
+    if (editingTxId && String(editingTxId) === String(id)) closeTxModal();
+    state.transactions = state.transactions.filter(function (t) { return String(t.id) !== String(id); });
+    state.allegati = state.allegati.filter(function (a) { return String(a.movimento_id) !== String(id); });
+    renderAll();
+    Promise.all(files.map(function (f) { return personalAccess.file("remove", f.percorso).catch(function () {}); }))
+      .then(function () { return sbFetch("/finanze_movimenti?id=eq." + encodeURIComponent(id), { method: "DELETE" }); })
+      .then(function () { showToast("Movimento eliminato"); })
+      .catch(function () { showToast("Errore nell'eliminare il movimento", true); });
+  }
+  document.getElementById("txDeleteBtn").addEventListener("click", function () { if (editingTxId) deleteTx(editingTxId); });
+  document.getElementById("txModalClose").addEventListener("click", closeTxModal);
+  document.getElementById("txModal").addEventListener("mousedown", function (e) { if (e.target === this) closeTxModal(); });
+  document.getElementById("openAddBtn").addEventListener("click", function () { openAddTx(""); });
+
+  // Popup di una categoria: elenco dei movimenti, totale, pulsante Aggiungi.
+  var catModalCat = null, catPeriod = "mese";
+  function catModalList() {
+    var list = areaTx().filter(function (t) { return t.category === catModalCat; });
+    if (catPeriod === "mese") list = list.filter(function (t) { return txMonth(t) === currentMonth; });
+    else if (catPeriod === "anno") list = list.filter(function (t) { return t.date.slice(0, 4) === currentMonth.slice(0, 4); });
+    return list.sort(function (a, b) { return b.date.localeCompare(a.date); });
+  }
+  function renderCatModal() {
+    if (document.getElementById("catModal").hidden || catModalCat === null) return;
+    document.getElementById("catModalTitle").innerHTML = '<span class="cat-dot" style="background:' + catColor(catModalCat) + '"></span>' + escapeHtml(catModalCat);
+    document.querySelectorAll("#catPeriod button").forEach(function (b) { b.classList.toggle("active", b.getAttribute("data-period") === catPeriod); });
+    document.getElementById("catPeriodLabel").textContent = catPeriod === "mese" ? monthLabel(currentMonth) : (catPeriod === "anno" ? currentMonth.slice(0, 4) : "Tutti i movimenti");
+    document.getElementById("catPrev").hidden = document.getElementById("catNext").hidden = catPeriod === "tutto";
+    var list = catModalList();
+    var spese = list.filter(function (t) { return t.type === "uscita"; }).reduce(function (s, t) { return s + t.amount; }, 0);
+    var entrate = list.filter(function (t) { return t.type === "entrata"; }).reduce(function (s, t) { return s + t.amount; }, 0);
+    document.getElementById("catTotal").innerHTML = fmtEUR.format(spese) + '<small>spese · ' + list.length + (list.length === 1 ? " movimento" : " movimenti") +
+      (entrate > 0 ? " · entrate " + fmtEUR.format(entrate) : "") + '</small>';
+    document.getElementById("catEmpty").style.display = list.length ? "none" : "block";
+    document.getElementById("catRows").innerHTML = list.map(function (t) {
+      var n = allegatiOf(t.id).length;
+      return '<tr class="cat-row" data-id="' + escapeHtml(t.id) + '"><td class="tx-date">' + fmtDate(t.date) + '</td>' +
+        '<td>' + escapeHtml(t.desc || "-") + (t.persona === "Lucia" && area === PERSONA_DEFAULT ? ' <span class="tx-persona-pill lucia">Lucia</span>' : "") +
+        (t.note ? '<span class="cat-ico" title="Ha una nota">📝</span>' : "") + (n ? '<span class="cat-ico" title="Allegati">📎 ' + n + '</span>' : "") + '</td>' +
+        '<td class="tx-amount ' + t.type + '">' + (t.type === "entrata" ? "+" : "−") + fmtEUR.format(t.amount).replace("€", "").trim() + ' €</td></tr>';
+    }).join("");
+  }
+  function openCatModal(cat) { catModalCat = cat; catPeriod = "mese"; modalOpen("catModal"); renderCatModal(); }
+  function closeCatModal() { modalClose("catModal"); catModalCat = null; }
+  document.getElementById("catModalClose").addEventListener("click", closeCatModal);
+  document.getElementById("catModal").addEventListener("mousedown", function (e) { if (e.target === this) closeCatModal(); });
+  document.getElementById("catPeriod").addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-period]");
+    if (b) { catPeriod = b.getAttribute("data-period"); renderCatModal(); }
+  });
+  document.getElementById("catPrev").addEventListener("click", function () {
+    currentMonth = catPeriod === "anno" ? shiftMonth(currentMonth, -12) : shiftMonth(currentMonth, -1); renderAll();
+  });
+  document.getElementById("catNext").addEventListener("click", function () {
+    currentMonth = catPeriod === "anno" ? shiftMonth(currentMonth, 12) : shiftMonth(currentMonth, 1); renderAll();
+  });
+  document.getElementById("catAddBtn").addEventListener("click", function () { openAddTx(catModalCat); });
+  document.getElementById("catRows").addEventListener("click", function (e) {
+    var tr = e.target.closest("tr[data-id]");
+    if (!tr) return;
+    var tx = state.transactions.filter(function (t) { return String(t.id) === tr.getAttribute("data-id"); })[0];
+    if (tx) enterEditMode(tx);
+  });
+  // Un clic su una categoria (budget, grafico a ciambella, elenco movimenti) apre il suo popup.
+  document.addEventListener("click", function (e) {
+    var el = e.target.closest("[data-open-cat]");
+    if (el) openCatModal(el.getAttribute("data-open-cat"));
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!document.getElementById("txModal").hidden) closeTxModal();
+    else if (!document.getElementById("catModal").hidden) closeCatModal();
+  });
+
   // ---------- Modifica di un movimento esistente ----------
   function setTxTypeToggle(type) {
     var toggle = document.getElementById("txTypeToggle");
@@ -2972,14 +3259,14 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     document.getElementById("giftWhat").value = tx.giftWhat || "";
     document.getElementById("giftOccasion").value = tx.giftOccasion || "";
     document.getElementById("workType").value = tx.workType || "";
+    document.getElementById("txNote").value = tx.note || "";
+    txFilesPending = [];
     renderWorkTypeChips();
     currentTxType = tx.type;
     setTxTypeToggle(currentTxType);
     updateCategoryHint();
     updateGiftFields();
-    document.getElementById("addTxBtn").textContent = "Salva modifiche";
-    document.getElementById("cancelEditBtn").style.display = "inline-flex";
-    document.getElementById("txDate").scrollIntoView({ behavior: "smooth", block: "center" });
+    openTxModal();
   }
 
   function cancelEdit() {
@@ -2989,6 +3276,8 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     document.getElementById("txCategory").value = "";
     document.getElementById("txMetodo").value = "";
     document.getElementById("txAmount").value = "";
+    document.getElementById("txNote").value = "";
+    txFilesPending = [];
     clearGiftFields();
     setTxPersona(PERSONA_DEFAULT);
     currentTxType = "entrata";
@@ -2996,10 +3285,9 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     updateCategoryHint();
     updateGiftFields();
     document.getElementById("addTxBtn").textContent = "Aggiungi";
-    document.getElementById("cancelEditBtn").style.display = "none";
   }
 
-  document.getElementById("cancelEditBtn").addEventListener("click", function () { cancelEdit(); });
+  document.getElementById("cancelEditBtn").addEventListener("click", function () { closeTxModal(); });
 
   document.getElementById("txTypeToggle").addEventListener("click", function (e) {
     var btn = e.target.closest("button[data-type]");
@@ -3022,7 +3310,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
 
   // Colonne facoltative: se su questo progetto non esistono ancora (migrazione non
   // eseguita), il salvataggio ritenta senza — il movimento si salva comunque.
-  var OPTIONAL_COLUMNS = [["lavoro_rimborsato"], ["lavoro_tipo"], ["regalo_a", "regalo_cosa", "regalo_occasione"], ["metodo"]];
+  var OPTIONAL_COLUMNS = [["note"], ["lavoro_rimborsato"], ["lavoro_tipo"], ["regalo_a", "regalo_cosa", "regalo_occasione"], ["metodo"]];
   function withoutColumns(payload, cols) {
     var out = {};
     for (var k in payload) if (cols.indexOf(k) < 0) out[k] = payload[k];
@@ -3083,6 +3371,10 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     // Chi l'ha sostenuto: non è tra le colonne facoltative, così un errore non lo
     // fa mai cadere in silenzio (il movimento finirebbe alla persona sbagliata).
     if (hasPersonaColumn) payload.persona = personaChoiceVisible() ? currentTxPersona : area;
+    // Note: la colonna c'è dopo finanze-allegati-PROPOSTA.sql; prima, la nota non si salva e si avvisa.
+    var noteVal = document.getElementById("txNote").value.trim();
+    if (hasNoteColumn) payload.note = noteVal || null;
+    else if (noteVal) showToast("Nota non salvata: aggiorna prima il database su Supabase", true);
     // Campi regalo: valorizzati solo per le uscite "Regali"; per gli altri movimenti
     // vengono azzerati (utile se un movimento viene spostato fuori da "Regali").
     if (hasGiftColumns) {
@@ -3136,7 +3428,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
             id: editId, data: date, descrizione: payload.descrizione, categoria: categoria,
             importo: payload.importo, tipo: currentTxType, metodo: metodo,
             regalo_a: payload.regalo_a, regalo_cosa: payload.regalo_cosa, regalo_occasione: payload.regalo_occasione,
-            lavoro_tipo: payload.lavoro_tipo, persona: payload.persona,
+            lavoro_tipo: payload.lavoro_tipo, persona: payload.persona, note: payload.note,
             lavoro_rimborsato: "lavoro_rimborsato" in payload ? payload.lavoro_rimborsato
               : (state.transactions.filter(function (t) { return String(t.id) === String(editId); })[0] || {}).reimbursedOn
           });
@@ -3146,9 +3438,11 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
           });
           currentMonth = updated.date.slice(0, 7);
           syncNewCategoryAndMetodo();
-          cancelEdit();
+          var pendEdit = txFilesPending.slice();
+          closeTxModal();
           renderAll();
           showToast("Movimento aggiornato");
+          return uploadPendingFiles(editId, pendEdit);
         })
         .catch(function () { showToast("Errore nell'aggiornare il movimento", true); })
         .then(function () { addBtn.disabled = false; });
@@ -3160,12 +3454,12 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
         var row = rows[0];
         state.transactions.push(rowToTx(row));
         currentMonth = date.slice(0, 7);
-        descEl.value = "";
-        amountEl.value = "";
-        clearGiftFields();
         syncNewCategoryAndMetodo();
+        var pendNew = txFilesPending.slice();
+        closeTxModal();
         renderAll();
         showToast("Movimento aggiunto");
+        return uploadPendingFiles(row.id, pendNew);
       })
       .catch(function () { showToast("Errore nell'aggiungere il movimento", true); })
       .then(function () { addBtn.disabled = false; });
