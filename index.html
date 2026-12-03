@@ -306,6 +306,47 @@
   :root[data-area="Lucia"] { --accent: #B63FA5; --accent-soft: rgba(182,63,165,0.14); }
   :root[data-area="Massimo"][data-theme="dark"] { --accent: #2DD4BF; --accent-soft: rgba(45,212,191,0.16); --on-accent: #06110F; }
   :root[data-area="Lucia"][data-theme="dark"] { --accent: #E879D4; --accent-soft: rgba(232,121,212,0.17); --on-accent: #1A0615; }
+  /* Dashboard: riepiloghi e totale generale */
+  .dash-filter { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 0.2rem 0 1rem; }
+  .dash-filter label { display: flex; align-items: center; gap: 0.45rem; color: var(--text-muted); font-weight: 600; font-size: 0.85rem; }
+  .dash-filter select { padding: 0.45rem 0.8rem; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font: 600 0.9rem var(--font-body); }
+  .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+  .dash-card { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 1.2rem 1.3rem; box-shadow: var(--shadow); min-width: 0; }
+  .dash-card h3 { margin: 0 0 0.3rem; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+  .dash-dot { width: 10px; height: 10px; border-radius: 99px; display: inline-block; flex: none; }
+  .dash-big { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+  .dash-sub { color: var(--text-muted); font-size: 0.82rem; margin-top: 0.2rem; }
+  .dash-title { font-weight: 700; font-size: 0.85rem; margin: 1rem 0 0.4rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .dash-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+  .dash-tile { background: var(--surface); border: 1px solid var(--border); border-radius: 22px; padding: 1rem 1.1rem; }
+  .dash-tile.main { background: var(--text); color: var(--bg); }
+  .dash-tile .dash-lbl { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.75; display: flex; align-items: center; gap: 0.4rem; }
+  .dash-tile .dash-val { font-size: 1.55rem; font-weight: 800; margin-top: 0.3rem; }
+  .dash-tile .dash-pct { font-size: 0.8rem; opacity: 0.75; }
+  .dash-split { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .dash-donut { width: 130px; height: 130px; flex: none; }
+  .dash-donut-c { fill: var(--text); font: 700 11px var(--font-body); }
+  .dash-legend { flex: 1; min-width: 150px; font-size: 0.85rem; }
+  .dash-legend div { display: flex; align-items: center; gap: 0.45rem; padding: 0.18rem 0; }
+  .dash-legend .n { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dash-legend .v { font-family: var(--font-mono); color: var(--text-muted); white-space: nowrap; }
+  .dash-bars { display: flex; align-items: flex-end; gap: 5px; height: 150px; }
+  .dash-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 0; }
+  .dash-bar { display: flex; flex-direction: column-reverse; border-radius: 6px 6px 2px 2px; overflow: hidden; min-height: 2px; opacity: 0.55; }
+  .dash-col.sel .dash-bar { opacity: 1; }
+  .dash-bar span { display: block; width: 100%; }
+  .dash-col small { text-align: center; font-size: 0.62rem; color: var(--text-muted); margin-top: 4px; }
+  .dash-col.sel small { color: var(--text); font-weight: 700; }
+  .dash-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  .dash-table th { text-align: right; color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.4rem 0.5rem; }
+  .dash-table th:first-child, .dash-table td:first-child { text-align: left; }
+  .dash-table td { text-align: right; padding: 0.42rem 0.5rem; border-top: 1px solid var(--border); font-family: var(--font-mono); white-space: nowrap; }
+  .dash-table td:first-child { font-family: var(--font-body); }
+  .dash-table tr.sel td { background: var(--accent-soft); font-weight: 700; }
+  .dash-table tr.total td { font-weight: 800; border-top: 2px solid var(--text-muted); }
+  .dash-note { color: var(--text-muted); font-size: 0.82rem; margin-top: 0.7rem; }
+  .dash-empty { color: var(--text-muted); padding: 0.8rem 0; }
+  @media (max-width: 600px) { .dash-grid { grid-template-columns: 1fr; } .dash-table { font-size: 0.78rem; } .dash-table td, .dash-table th { padding: 0.35rem 0.25rem; } .dash-big { font-size: 1.7rem; } }
   /* Finestre (popup): categoria e modulo spesa */
   body.modal-open { overflow: hidden; }
   .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,0.62); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 1000; }
@@ -837,6 +878,16 @@
     .tx-amount { white-space: nowrap; }
     .tx-cat-pill { font-size: 0.68rem; padding: 0.1rem 0.4rem; }
   }
+  /* Telefono: con 8 voci la barra in basso scorre da sola; legende dei grafici sotto la ciambella */
+  @media (max-width: 760px) {
+    .bottom-nav { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; }
+    .bottom-nav::-webkit-scrollbar { display: none; }
+    .bottom-nav button { flex: 0 0 auto; min-width: 66px; }
+  }
+  @media (max-width: 600px) {
+    .dash-split { flex-direction: column; align-items: stretch; }
+    .dash-donut { align-self: center; }
+  }
 </style>
 </head>
 <body><style>[hidden]{display:none!important}#accesso-personale{max-width:440px;margin:12vh auto;padding:28px;background:#fff;color:#17202a;border-radius:18px;font:17px system-ui}#accesso-personale input,#accesso-personale button{box-sizing:border-box;width:100%;padding:12px;margin:10px 0}#accesso-barra{padding:12px;background:#fff2cf;color:#312916;font:15px system-ui}#accesso-barra button{margin-left:16px}
@@ -887,7 +938,16 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"></path><path d="M20 4v4.5h-4.5"></path><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"></path><path d="M4 20v-4.5h4.5"></path></svg>
         Abbonamenti
       </button>
-    </nav>
+    
+      <button type="button" class="nav-btn" data-page="riepiloghi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"></path><path d="M12 20V4"></path><path d="M19 20v-7"></path></svg>
+        Riepiloghi
+      </button>
+      <button type="button" class="nav-btn" data-page="totale">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"></path><path d="M21 3v9h-9"></path></svg>
+        Totale
+      </button>
+</nav>
     <div class="sidebar-foot"><span class="sync-dot" id="syncDot"></span><span id="syncLabel">Connessione…</span></div>
   </aside>
 
@@ -1151,6 +1211,30 @@
         <div class="gift-warning" id="vociWarning" style="display:none;"></div>
         <div id="vociBody"></div>
       </section>
+
+      <section class="page" id="page-riepiloghi">
+        <div class="page-header">
+          <h2>Riepiloghi</h2>
+          <p>Spese di Massimo, spese di Lucia e Regali, ciascuno per conto suo.</p>
+        </div>
+        <div class="dash-filter">
+          <label>Mese <select class="dash-month"></select></label>
+          <label>Anno <select class="dash-year"></select></label>
+        </div>
+        <div id="riepBody"></div>
+      </section>
+
+      <section class="page" id="page-totale">
+        <div class="page-header">
+          <h2>Totale generale</h2>
+          <p>Massimo + Lucia + Regali, senza contare nulla due volte.</p>
+        </div>
+        <div class="dash-filter">
+          <label>Mese <select class="dash-month"></select></label>
+          <label>Anno <select class="dash-year"></select></label>
+        </div>
+        <div id="totBody"></div>
+      </section>
     </div>
   </div>
 </div>
@@ -1290,6 +1374,14 @@
   <button type="button" class="nav-btn" data-page="voci">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"></path><path d="M20 4v4.5h-4.5"></path><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"></path><path d="M4 20v-4.5h4.5"></path></svg>
     Abbonamenti
+  </button>
+  <button type="button" class="nav-btn" data-page="riepiloghi">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"></path><path d="M12 20V4"></path><path d="M19 20v-7"></path></svg>
+    Riepiloghi
+  </button>
+  <button type="button" class="nav-btn" data-page="totale">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9"></path><path d="M21 3v9h-9"></path></svg>
+    Totale
   </button>
 </nav>
 
@@ -1790,6 +1882,7 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
     renderWork();
     renderPersons();
     renderVoci();
+    renderDash();
     renderCatModal();
   }
 
@@ -2652,6 +2745,147 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     });
   }
 
+  // ---------- Dashboard: riepiloghi e totale generale (solo spese) ----------
+  // Tre voci che non si sovrappongono: Massimo (senza Regali), Lucia (senza Regali) e Regali (di chiunque).
+  // Il totale è la somma delle tre: un regalo non si conta mai anche nella persona che lo ha pagato.
+  var DASH_GROUPS = ["Massimo", "Lucia", "Regali"];
+  var DASH_COL = { Massimo: "#2DD4BF", Lucia: "#E879D4", Regali: "#FFB020" };
+  var dashYear = parseInt(currentMonth.slice(0, 4), 10);
+  var dashMonth = parseInt(currentMonth.slice(5, 7), 10);   // 0 = tutto l'anno
+  function dashGroup(t) { return isGiftCategory(t.category) ? "Regali" : (t.persona === "Lucia" ? "Lucia" : "Massimo"); }
+  function dashRows() {
+    return state.transactions.filter(function (t) { return t.type === "uscita"; }).map(function (t) {
+      return { g: dashGroup(t), cat: t.category, amount: t.amount, y: parseInt(t.date.slice(0, 4), 10), m: parseInt(t.date.slice(5, 7), 10) };
+    });
+  }
+  function dashInPeriod(r) { return r.y === dashYear && (dashMonth === 0 || r.m === dashMonth); }
+  function dashSum(list) { return list.reduce(function (s, r) { return s + r.amount; }, 0); }
+  function dashEur(n) { return fmtEUR.format(n); }
+  function dashLabel() { return dashMonth === 0 ? "tutto il " + dashYear : MONTH_NAMES[dashMonth - 1] + " " + dashYear; }
+  function dashDonut(items, center) {
+    var total = items.reduce(function (s, i) { return s + i.value; }, 0);
+    if (total <= 0) return "";
+    var r = 42, C = 2 * Math.PI * r, off = 0, segs = "";
+    items.forEach(function (i) {
+      var len = C * i.value / total;
+      segs += '<circle cx="60" cy="60" r="' + r + '" fill="none" stroke="' + i.color + '" stroke-width="16" stroke-dasharray="' + len.toFixed(2) + " " + (C - len).toFixed(2) +
+        '" stroke-dashoffset="' + (-off).toFixed(2) + '" transform="rotate(-90 60 60)"></circle>';
+      off += len;
+    });
+    return '<svg class="dash-donut" viewBox="0 0 120 120" role="img" aria-label="Ripartizione">' + segs + '<text x="60" y="64" text-anchor="middle" class="dash-donut-c">' + escapeHtml(center) + '</text></svg>';
+  }
+  function dashLegend(items) {
+    var total = items.reduce(function (s, i) { return s + i.value; }, 0);
+    return '<div class="dash-legend">' + items.map(function (i) {
+      return '<div><span class="dash-dot" style="background:' + i.color + '"></span><span class="n">' + escapeHtml(i.name) + '</span><span class="v">' +
+        dashEur(i.value) + ' · ' + Math.round(i.value / total * 100) + '%</span></div>';
+    }).join("") + '</div>';
+  }
+  // Categorie: le prime sei, il resto in «Altre categorie».
+  function dashCatItems(rows) {
+    var by = {};
+    rows.forEach(function (r) { by[r.cat] = (by[r.cat] || 0) + r.amount; });
+    var items = Object.keys(by).map(function (c) { return { name: c, value: by[c], color: catColor(c) }; }).sort(function (a, b) { return b.value - a.value; });
+    if (items.length > 7) {
+      var rest = items.slice(6).reduce(function (s, i) { return s + i.value; }, 0);
+      items = items.slice(0, 6).concat([{ name: "Altre categorie", value: rest, color: "#8A94A6" }]);
+    }
+    return items;
+  }
+  function dashSplit(rows, centerLabel) {
+    var items = dashCatItems(rows);
+    var total = dashSum(rows);
+    return '<div class="dash-split">' + dashDonut(items, centerLabel) + dashLegend(items) + '</div>';
+  }
+  // Andamento dei 12 mesi dell'anno scelto; ogni colonna è fatta di pezzi colorati (uno per voce).
+  function dashBars(rows, groups) {
+    var cols = [], max = 0;
+    for (var m = 1; m <= 12; m++) {
+      var segs = groups.map(function (g) {
+        return { v: dashSum(rows.filter(function (r) { return r.y === dashYear && r.m === m && r.g === g; })), c: DASH_COL[g] };
+      });
+      var tot = segs.reduce(function (s, x) { return s + x.v; }, 0);
+      if (tot > max) max = tot;
+      cols.push({ m: m, segs: segs, tot: tot });
+    }
+    return '<div class="dash-bars">' + cols.map(function (c) {
+      var h = max > 0 ? c.tot / max * 100 : 0;
+      var inner = c.tot > 0 ? c.segs.filter(function (s) { return s.v > 0; }).map(function (s) {
+        return '<span style="height:' + (s.v / c.tot * 100).toFixed(1) + '%;background:' + s.c + '"></span>';
+      }).join("") : "";
+      return '<div class="dash-col' + (c.m === dashMonth ? " sel" : "") + '" title="' + MONTH_NAMES[c.m - 1] + ": " + dashEur(c.tot) + '">' +
+        '<div class="dash-bar" style="height:' + h.toFixed(1) + '%">' + inner + '</div><small>' + MONTH_NAMES[c.m - 1].slice(0, 3) + '</small></div>';
+    }).join("") + '</div>';
+  }
+  function renderDash() {
+    var rows = dashRows();
+    // Filtro: anni presenti nei movimenti (più quello scelto), dal più recente.
+    var years = {}; rows.forEach(function (r) { years[r.y] = 1; }); years[dashYear] = 1;
+    var yl = Object.keys(years).map(Number).sort(function (a, b) { return b - a; });
+    document.querySelectorAll(".dash-year").forEach(function (s) {
+      s.innerHTML = yl.map(function (y) { return '<option value="' + y + '"' + (y === dashYear ? " selected" : "") + ">" + y + "</option>"; }).join("");
+    });
+    document.querySelectorAll(".dash-month").forEach(function (s) {
+      s.innerHTML = '<option value="0"' + (dashMonth === 0 ? " selected" : "") + ">Tutto l'anno</option>" +
+        MONTH_NAMES.map(function (n, i) { return '<option value="' + (i + 1) + '"' + (dashMonth === i + 1 ? " selected" : "") + ">" + n.charAt(0).toUpperCase() + n.slice(1) + "</option>"; }).join("");
+    });
+    var per = rows.filter(dashInPeriod);
+    var byG = {}; DASH_GROUPS.forEach(function (g) { byG[g] = per.filter(function (r) { return r.g === g; }); });
+    var total = dashSum(per);
+
+    // Dashboard 1: tre riepiloghi separati
+    var html = '<div class="dash-grid">';
+    DASH_GROUPS.forEach(function (g) {
+      var list = byG[g], tot = dashSum(list);
+      html += '<div class="dash-card"><h3><span class="dash-dot" style="background:' + DASH_COL[g] + '"></span>' + (g === "Regali" ? "Regali" : "Spese di " + g) + '</h3>' +
+        '<div class="dash-big">' + dashEur(tot) + '</div>' +
+        '<div class="dash-sub">' + dashLabel() + ' · ' + list.length + (list.length === 1 ? " spesa" : " spese") +
+        (g !== "Regali" ? " · senza Regali" : " · pagati da Massimo e da Lucia") + '</div>' +
+        '<div class="dash-title">Per categoria</div>' + (list.length ? dashSplit(list, dashEur(tot).replace(/\s?€/, "")) : '<div class="dash-empty">Nessuna spesa in questo periodo.</div>') +
+        '<div class="dash-title">Andamento nei mesi ' + dashYear + '</div>' + dashBars(rows, [g]) + '</div>';
+    });
+    document.getElementById("riepBody").innerHTML = html + '</div>';
+
+    // Dashboard 2: totale generale
+    var yearRows = rows.filter(function (r) { return r.y === dashYear; });
+    var monthTot = dashMonth === 0 ? null : dashSum(yearRows.filter(function (r) { return r.m === dashMonth; }));
+    var yearTot = dashSum(yearRows);
+    function pct(v) { return total > 0 ? Math.round(v / total * 100) + "% del totale" : "-"; }
+    var h2 = '<div class="dash-tiles">' +
+      '<div class="dash-tile main"><div class="dash-lbl">Totale ' + dashLabel() + '</div><div class="dash-val">' + dashEur(total) + '</div><div class="dash-pct">Massimo + Lucia + Regali</div></div>' +
+      '<div class="dash-tile"><div class="dash-lbl">Totale del mese</div><div class="dash-val">' + (monthTot === null ? "-" : dashEur(monthTot)) + '</div><div class="dash-pct">' + (monthTot === null ? "scegli un mese" : MONTH_NAMES[dashMonth - 1] + " " + dashYear) + '</div></div>' +
+      '<div class="dash-tile"><div class="dash-lbl">Totale dell\'anno</div><div class="dash-val">' + dashEur(yearTot) + '</div><div class="dash-pct">' + dashYear + '</div></div>';
+    DASH_GROUPS.forEach(function (g) {
+      var v = dashSum(byG[g]);
+      h2 += '<div class="dash-tile"><div class="dash-lbl"><span class="dash-dot" style="background:' + DASH_COL[g] + '"></span>' + g + '</div><div class="dash-val">' + dashEur(v) + '</div><div class="dash-pct">' + pct(v) + '</div></div>';
+    });
+    h2 += '</div>';
+    var personItems = DASH_GROUPS.map(function (g) { return { name: g, value: dashSum(byG[g]), color: DASH_COL[g] }; }).filter(function (i) { return i.value > 0; });
+    h2 += '<div class="dash-grid">' +
+      '<div class="dash-card"><h3>Per persona</h3>' + (personItems.length ? '<div class="dash-split">' + dashDonut(personItems, dashEur(total).replace(/\s?€/, "")) + dashLegend(personItems) + '</div>' : '<div class="dash-empty">Nessuna spesa in questo periodo.</div>') + '</div>' +
+      '<div class="dash-card"><h3>Per categoria</h3>' + (per.length ? dashSplit(per, dashEur(total).replace(/\s?€/, "")) : '<div class="dash-empty">Nessuna spesa in questo periodo.</div>') + '</div>' +
+      '</div>';
+    h2 += '<div class="dash-card" style="margin-bottom:1rem;"><h3>Andamento nel tempo ' + dashYear + '</h3>' + dashBars(rows, DASH_GROUPS) +
+      '<div class="dash-legend" style="display:flex;gap:1rem;flex-wrap:wrap;margin-top:0.6rem;">' + DASH_GROUPS.map(function (g) {
+        return '<div><span class="dash-dot" style="background:' + DASH_COL[g] + '"></span>' + g + '</div>'; }).join("") + '</div></div>';
+    var tr = "";
+    for (var m = 1; m <= 12; m++) {
+      var vals = DASH_GROUPS.map(function (g) { return dashSum(yearRows.filter(function (r) { return r.m === m && r.g === g; })); });
+      var sum = vals.reduce(function (s, v) { return s + v; }, 0);
+      function cell(v) { return "<td>" + (v > 0 ? dashEur(v) : "-") + "</td>"; }
+      tr += '<tr' + (m === dashMonth ? ' class="sel"' : "") + '><td>' + MONTH_NAMES[m - 1].charAt(0).toUpperCase() + MONTH_NAMES[m - 1].slice(1) + '</td>' + vals.map(cell).join("") + cell(sum) + '</tr>';
+    }
+    var tv = DASH_GROUPS.map(function (g) { return dashSum(yearRows.filter(function (r) { return r.g === g; })); });
+    tr += '<tr class="total"><td>Totale ' + dashYear + '</td>' + tv.map(function (v) { return "<td>" + dashEur(v) + "</td>"; }).join("") + "<td>" + dashEur(yearTot) + "</td></tr>";
+    h2 += '<div class="dash-card"><h3>Mese per mese ' + dashYear + '</h3><table class="dash-table"><thead><tr><th>Mese</th><th>Massimo</th><th>Lucia</th><th>Regali</th><th>Totale</th></tr></thead><tbody>' + tr + '</tbody></table>' +
+      '<div class="dash-note">Controllo: i Regali sono contati solo nella loro voce, mai anche nella persona che li ha pagati. Massimo + Lucia + Regali = Totale.</div></div>';
+    document.getElementById("totBody").innerHTML = h2;
+  }
+  document.addEventListener("change", function (e) {
+    if (e.target.classList && e.target.classList.contains("dash-month")) { dashMonth = parseInt(e.target.value, 10); renderDash(); }
+    else if (e.target.classList && e.target.classList.contains("dash-year")) { dashYear = parseInt(e.target.value, 10); renderDash(); }
+  });
+
   // ---------- Abbonamenti e bollette ----------
   // Ogni voce (tabella finanze_voci) ha frequenza e parole da cercare nella descrizione dei Movimenti.
   // Le uscite di Massimo nelle categorie «Abbonamenti» e «Bollette» vengono abbinate alla voce con la parola
@@ -2909,7 +3143,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
   })();
 
   // ---------- Navigazione pagine (sidebar + barra mobile) ----------
-  var PAGE_TITLES = { dashboard: "Ciao Massimo", movimenti: "Movimenti", budget: "Budget", regali: "Regali", lavoro: "Lavoro", voci: "Abbonamenti e bollette" };
+  var PAGE_TITLES = { dashboard: "Ciao Massimo", movimenti: "Movimenti", budget: "Budget", regali: "Regali", lavoro: "Lavoro", voci: "Abbonamenti e bollette", riepiloghi: "Riepiloghi", totale: "Totale generale" };
   function goToPage(page) {
     if (page !== "movimenti" && editingTxId) cancelEdit();
     document.querySelectorAll(".page").forEach(function (el) {
@@ -2918,6 +3152,8 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     document.querySelectorAll(".sidebar-nav .nav-btn, .bottom-nav .nav-btn").forEach(function (btn) {
       btn.classList.toggle("active", btn.getAttribute("data-page") === page);
     });
+    var activeBottom = document.querySelector(".bottom-nav .nav-btn.active");
+    if (activeBottom && activeBottom.offsetParent && activeBottom.scrollIntoView) activeBottom.scrollIntoView({ inline: "center", block: "nearest" });
     document.getElementById("topbarTitle").textContent = page === "dashboard" ? "Ciao " + area : (PAGE_TITLES[page] || "Le mie finanze");
   }
   function currentPage() {
@@ -2932,11 +3168,11 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     });
     document.getElementById("areaBadge").textContent = "Area " + area;
     document.getElementById("areaSwitch").hidden = !hasPersonaColumn && area === PERSONA_DEFAULT;
-    document.querySelectorAll('.nav-btn[data-page=regali], .nav-btn[data-page=voci]').forEach(function (b) {
+    document.querySelectorAll('.nav-btn[data-page=regali], .nav-btn[data-page=voci], .nav-btn[data-page=riepiloghi], .nav-btn[data-page=totale]').forEach(function (b) {
       b.hidden = area !== PERSONA_DEFAULT;
     });
     var page = currentPage();
-    if (area !== PERSONA_DEFAULT && (page === "regali" || page === "voci")) page = "dashboard";
+    if (area !== PERSONA_DEFAULT && (page === "regali" || page === "voci" || page === "riepiloghi" || page === "totale")) page = "dashboard";
     goToPage(page);
   }
   document.getElementById("areaSwitch").addEventListener("click", function (e) {
