@@ -999,7 +999,7 @@
             <div id="statSavings" class="stat-value">-</div>
           </div>
           <div class="stat-tile">
-            <div class="stat-label"><span>Conto Altro</span><span class="stat-hint" id="statAltroHint"></span></div>
+            <div class="stat-label"><span>Conto ADI</span><span class="stat-hint" id="statAltroHint"></span></div>
             <div id="statAltro" class="stat-value">-</div>
           </div>
         </section>
@@ -1258,7 +1258,7 @@
             </div>
             <div class="field">
               <label for="txMetodo">Metodo</label>
-              <input type="text" id="txMetodo" list="txMetodoList" placeholder="Contanti, Banca, PayPal…" autocomplete="off" />
+              <input type="text" id="txMetodo" list="txMetodoList" placeholder="Contanti, Banca N26, PayPal…" autocomplete="off" />
               <datalist id="txMetodoList"></datalist>
             </div>
             <div class="field">
@@ -2424,7 +2424,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     savingsEl.textContent = fmtEUR.format(savings);
     savingsEl.className = "stat-value " + (savings >= 0 ? "positive" : "negative");
 
-    // Conto "Altro": saldo del ciclo di ricarica in corso (movimenti con Metodo "Altro").
+    // Conto "ADI" (dal 4/12/2026; prima si chiamava "Altro"): saldo del ciclo di ricarica in corso (movimenti con Metodo "ADI").
     // Il programma parte il 27/08/2026 (ricariche da 440€/mese fino ad aprile 2027);
     // la data di inizio esclude i vecchi movimenti che usavano "Altro" come metodo
     // generico prima che questo conto esistesse.
@@ -2433,7 +2433,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     // storico dei Movimenti ma non vengono più sottratte al saldo mostrato qui.
     var ALTRO_START_DATE = "2026-08-27";
     var altroTx = areaTx().filter(function (t) {
-      return isMine(t) && (t.metodo || "").trim().toLowerCase() === "altro" && t.date >= ALTRO_START_DATE;
+      return isMine(t) && ["adi", "altro"].indexOf((t.metodo || "").trim().toLowerCase()) >= 0 && t.date >= ALTRO_START_DATE;
     });
     var altroCycleStart = altroTx
       .filter(function (t) { return t.type === "entrata"; })
