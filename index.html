@@ -1258,7 +1258,7 @@
             </div>
             <div class="field">
               <label for="txMetodo">Metodo</label>
-              <input type="text" id="txMetodo" list="txMetodoList" placeholder="Contanti, Banca N26, PayPal…" autocomplete="off" />
+              <input type="text" id="txMetodo" list="txMetodoList" placeholder="Contanti, Banca N26…" autocomplete="off" />
               <datalist id="txMetodoList"></datalist>
             </div>
             <div class="field">
@@ -1822,6 +1822,8 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
   // (es. digitati per sbaglio in passato). Non tocca il database: se un vecchio
   // movimento li usasse ancora, resterebbe intatto e visibile nella sua riga.
   var METODI_HIDDEN = ["co"];
+  var LUCIA_METODI = ["Bancomat", "Accredito in banca", "Contanti", "Bonifico"];
+  var LUCIA_SOLO = ["bancomat", "accredito in banca", "bonifico"];
   function cleanMetodiForDisplay(list) {
     var seen = {}, out = [];
     list.forEach(function (m) {
@@ -2474,9 +2476,15 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
 
     // Campo "Metodo": stessa logica, elenco suggerimenti ma scrivibile liberamente
     // così si possono aggiungere in qualsiasi momento nuove carte/conti.
-    var allMetodi = state.metodi.slice();
-    state.transactions.forEach(function (t) {
-      if (t.metodo && allMetodi.indexOf(t.metodo) < 0) allMetodi.push(t.metodo);
+    // Ogni area ha i suoi metodi (4/12/2026): Lucia usa solo i quattro suoi, Massimo
+    // gli altri; «Contanti» è in comune. Il catalogo nel database resta unico.
+    var allMetodi = area === "Lucia" ? LUCIA_METODI.slice() : state.metodi.filter(function (m) {
+      return LUCIA_SOLO.indexOf((m || "").trim().toLowerCase()) < 0;
+    });
+    areaTx().forEach(function (t) {
+      if (!t.metodo || allMetodi.indexOf(t.metodo) >= 0) return;
+      if (area !== "Lucia" && LUCIA_SOLO.indexOf(t.metodo.trim().toLowerCase()) >= 0) return;
+      allMetodi.push(t.metodo);
     });
     allMetodi = cleanMetodiForDisplay(allMetodi);
     var metodoList = document.getElementById("txMetodoList");
