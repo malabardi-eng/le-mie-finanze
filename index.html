@@ -1822,8 +1822,8 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
   // (es. digitati per sbaglio in passato). Non tocca il database: se un vecchio
   // movimento li usasse ancora, resterebbe intatto e visibile nella sua riga.
   var METODI_HIDDEN = ["co"];
-  var LUCIA_METODI = ["Bancomat", "Accredito in banca", "Contanti", "Bonifico"];
-  var LUCIA_SOLO = ["bancomat", "accredito in banca", "bonifico"];
+  var LUCIA_METODI = ["Bancomat", "Addebito bancario", "Accredito in banca", "Contanti", "Bonifico"];
+  var LUCIA_SOLO = ["bancomat", "addebito bancario", "accredito in banca", "bonifico"];
   function cleanMetodiForDisplay(list) {
     var seen = {}, out = [];
     list.forEach(function (m) {
