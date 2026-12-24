@@ -2426,28 +2426,23 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     savingsEl.textContent = fmtEUR.format(savings);
     savingsEl.className = "stat-value " + (savings >= 0 ? "positive" : "negative");
 
-    // Conto "ADI" (dal 4/12/2026; prima si chiamava "Altro"): saldo del ciclo di ricarica in corso (movimenti con Metodo "ADI").
-    // Il programma parte il 27/08/2026 (ricariche da 440€/mese fino ad aprile 2027);
-    // la data di inizio esclude i vecchi movimenti che usavano "Altro" come metodo
-    // generico prima che questo conto esistesse.
-    // Ogni volta che registri una nuova entrata "Altro" (la ricarica del mese), il
-    // conteggio riparte da quella data: le spese dei mesi precedenti restano nello
-    // storico dei Movimenti ma non vengono più sottratte al saldo mostrato qui.
+    // Conto "ADI" (dal 4/12/2026; prima si chiamava "Altro"): saldo cumulativo di tutti i movimenti
+    // con Metodo "ADI". Dal 24/12/2026 (scelta di Massimo) ogni nuova entrata si SOMMA alla rimanenza
+    // e le spese con la carta ADI la scalano: il conto non riparte più da zero a ogni ricarica.
+    // La data di inizio (27/08/2026, prima ricarica da 440 €) esclude i vecchi movimenti che usavano
+    // "Altro" come metodo generico prima che questo conto esistesse.
     var ALTRO_START_DATE = "2026-08-27";
     var altroTx = areaTx().filter(function (t) {
       return isMine(t) && ["adi", "altro"].indexOf((t.metodo || "").trim().toLowerCase()) >= 0 && t.date >= ALTRO_START_DATE;
     });
-    var altroCycleStart = altroTx
-      .filter(function (t) { return t.type === "entrata"; })
-      .reduce(function (latest, t) { return t.date > latest ? t.date : latest; }, ALTRO_START_DATE);
+    var altroCycleStart = ALTRO_START_DATE;
     var altroBalance = altroTx
-      .filter(function (t) { return t.date >= altroCycleStart; })
       .reduce(function (sum, t) { return sum + (t.type === "entrata" ? t.amount : -t.amount); }, 0);
     var altroEl = document.getElementById("statAltro");
     altroEl.textContent = fmtEUR.format(altroBalance);
     altroEl.className = "stat-value " + (altroBalance >= 0 ? "positive" : "negative");
     var altroHintEl = document.getElementById("statAltroHint");
-    if (altroHintEl) altroHintEl.textContent = "dal " + fmtDate(altroCycleStart);
+    if (altroHintEl) altroHintEl.textContent = "da " + fmtDate(altroCycleStart);
   }
 
   function renderCategorySelect() {
