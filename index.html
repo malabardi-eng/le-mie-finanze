@@ -650,6 +650,42 @@
     .voce-form { grid-template-columns: minmax(0, 1fr); }
   }
 
+  /* ---------- Previsione di spesa ---------- */
+  .prev-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.7rem 1rem; margin-bottom: 1rem; }
+  .prev-controls label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; display: grid; gap: 0.2rem; }
+  .prev-controls input, .prev-controls select { box-sizing: border-box; padding: 0.45rem 0.65rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; }
+  .prev-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.55rem; margin-bottom: 1rem; }
+  .prev-months { display: flex; align-items: flex-end; gap: 0.45rem; height: 190px; padding: 0.4rem 0.2rem 0; }
+  .prev-mcol { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 0.3rem; }
+  .prev-mbar { width: 100%; max-width: 38px; display: flex; flex-direction: column; justify-content: flex-end; flex: 1; }
+  .prev-mbar i { display: block; width: 100%; }
+  .prev-mbar .base { background: var(--accent); border-radius: 5px 5px 0 0; }
+  .prev-mbar .once { background: var(--warn); border-radius: 5px 5px 0 0; }
+  .prev-mbar .base + .once, .prev-mbar .once + .base { border-radius: 0; }
+  .prev-mval { font-size: 0.6rem; font-family: var(--font-mono); color: var(--text-muted); white-space: nowrap; }
+  .prev-mname { font-size: 0.66rem; text-transform: capitalize; color: var(--text-muted); }
+  .prev-legend { display: flex; gap: 1rem; font-size: 0.72rem; color: var(--text-muted); margin-top: 0.5rem; }
+  .prev-legend span::before { content: ""; display: inline-block; width: 0.7rem; height: 0.7rem; border-radius: 3px; margin-right: 0.35rem; vertical-align: -1px; background: var(--accent); }
+  .prev-legend span.o::before { background: var(--warn); }
+  .prev-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .prev-table th { font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); text-align: left; padding: 0.3rem 0.4rem; font-weight: 600; }
+  .prev-table td { padding: 0.5rem 0.4rem; border-top: 1px solid var(--border); vertical-align: middle; }
+  .prev-table .num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .prev-table th.num { text-align: right; }
+  .prev-name { font-weight: 600; overflow-wrap: anywhere; }
+  .prev-tag { display: inline-block; margin-left: 0.35rem; font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; padding: 0.1rem 0.4rem; border-radius: 6px; background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+  .prev-tag.once { color: var(--warn); }
+  .prev-tag.add { color: var(--accent); }
+  .prev-bar { height: 6px; border-radius: 4px; background: var(--surface-2); margin-top: 0.3rem; overflow: hidden; }
+  .prev-bar i { display: block; height: 100%; background: var(--accent); }
+  .prev-range { color: var(--text-muted); font-size: 0.72rem; }
+  .prev-off td { opacity: 0.5; }
+  @media (max-width: 640px) {
+    .prev-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .prev-table .hide-m { display: none; }
+    .prev-mval { display: none; }
+  }
+
   /* ---------- Bottom nav (mobile) ---------- */
   .bottom-nav { display: none; }
 
@@ -939,6 +975,10 @@
         Abbonamenti
       </button>
     
+      <button type="button" class="nav-btn" data-page="previsione">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg>
+        Previsione
+      </button>
       <button type="button" class="nav-btn" data-page="riepiloghi">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"></path><path d="M12 20V4"></path><path d="M19 20v-7"></path></svg>
         Riepiloghi
@@ -1212,6 +1252,15 @@
         <div id="vociBody"></div>
       </section>
 
+      <section class="page" id="page-previsione">
+        <div class="page-header">
+          <h2>Previsione di spesa</h2>
+          <p>Quanto spenderai il prossimo anno, in totale e voce per voce, calcolato dai movimenti già registrati. Con poco storico la fascia di errore è ampia: si restringe man mano che i dati crescono.</p>
+        </div>
+        <div class="gift-warning" id="prevWarning" style="display:none;"></div>
+        <div id="prevBody"></div>
+      </section>
+
       <section class="page" id="page-riepiloghi">
         <div class="page-header">
           <h2>Riepiloghi</h2>
@@ -1375,6 +1424,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5"></path><path d="M20 4v4.5h-4.5"></path><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15.5"></path><path d="M4 20v-4.5h4.5"></path></svg>
     Abbonamenti
   </button>
+  <button type="button" class="nav-btn" data-page="previsione">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"></path><path d="M15 7h6v6"></path></svg>
+    Previsione
+  </button>
   <button type="button" class="nav-btn" data-page="riepiloghi">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20V10"></path><path d="M12 20V4"></path><path d="M19 20v-7"></path></svg>
     Riepiloghi
@@ -1412,7 +1465,7 @@
     return {
       token,
       async request(path, opts = {}) {
-        if (!/^\/(finanze_(categorie|impostazioni|metodi|movimenti|voci|allegati)|habit_(activities|entries|office_days|diario_days|diario_photos|impostazioni))(\?|$)/.test(path)) throw new Error('Percorso non valido.');
+        if (!/^\/(finanze_(categorie|impostazioni|metodi|movimenti|voci|allegati|previsione_impostazioni|previsione_voci)|habit_(activities|entries|office_days|diario_days|diario_photos|impostazioni))(\?|$)/.test(path)) throw new Error('Percorso non valido.');
         const method=(opts.method || 'GET').toUpperCase();
         if (!['GET','POST','PATCH','DELETE'].includes(method)) throw new Error('Metodo non consentito.');
         if (method !== 'GET' && !config.allowMutations) {
@@ -1660,7 +1713,7 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
     return d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit", year: "numeric" });
   };
 
-  var state = { initialBalance: 0, categories: [], budgets: {}, transactions: [], metodi: [], voci: [], vociOk: true };
+  var state = { initialBalance: 0, categories: [], budgets: {}, transactions: [], metodi: [], voci: [], vociOk: true, prevVoci: [], prevImp: [], prevOk: false };
   var today = new Date();
   var currentMonth = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0");
   var currentTxType = "entrata";
@@ -1773,7 +1826,10 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
       // Senza la tabella (abbonamenti-PROPOSTA.sql non ancora eseguito) la pagina mostra solo un avviso.
       sbFetch("/finanze_voci?select=*&order=tipo.asc,ordine.asc,nome.asc").then(function (rows) { return rows || []; }).catch(function () { return null; }),
       // Senza la tabella (finanze-allegati-PROPOSTA.sql non ancora eseguito) gli allegati restano spenti.
-      sbFetch("/finanze_allegati?select=*&order=creato_il.asc").then(function (rows) { return rows || []; }).catch(function () { return null; })
+      sbFetch("/finanze_allegati?select=*&order=creato_il.asc").then(function (rows) { return rows || []; }).catch(function () { return null; }),
+      // Senza le tabelle (previsione-PROPOSTA.sql non ancora eseguito) la previsione si calcola ma le ipotesi non si salvano.
+      sbFetch("/finanze_previsione_voci?select=*&order=voce.asc").then(function (rows) { return rows || []; }).catch(function () { return null; }),
+      sbFetch("/finanze_previsione_impostazioni?select=*").then(function (rows) { return rows || []; }).catch(function () { return null; })
     ]).then(function (results) {
       var categorie = results[0], movimenti = results[1], impostazioni = results[2], metodi = results[3];
       state.categories = categorie.map(function (c) { return c.nome; });
@@ -1788,6 +1844,9 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
       state.voci = results[4] || [];
       hasAllegati = results[5] !== null;
       state.allegati = results[5] || [];
+      state.prevOk = results[6] !== null && results[7] !== null;
+      state.prevVoci = results[6] || [];
+      state.prevImp = results[7] || [];
       setSyncStatus("ok", "Sincronizzato");
       return state;
     }).catch(function (err) {
@@ -1882,6 +1941,7 @@ function sbFetch(path, opts) { return personalAccess.request(path, opts); }
     renderWork();
     renderPersons();
     renderVoci();
+    renderPrevisione();
     renderDash();
     renderCatModal();
   }
@@ -3143,8 +3203,242 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     });
   })();
 
+  // ---------- Previsione di spesa ----------
+  // Scelta di Massimo (29/12/2026): previsione per l'anno prossimo (poi ogni fine anno quella successiva),
+  // per Massimo e per Lucia separate, con le spese irregolari (regali, vacanze, tasse...) tenute a parte,
+  // totale e voce per voce. Le ipotesi modificabili stanno nel database (database/previsione-PROPOSTA.sql).
+  // Metodo: ritmo di spesa degli ultimi 12 mesi (o di tutto lo storico se è più breve), riportato a un anno,
+  // più l'inflazione scelta. La fascia di errore tiene conto di quanti mesi di storico ci sono.
+  var PREV_ONCE_DEFAULT = ["Regali", "Vacanze", "Tasse Assicurazioni", "Tecnologia", "Abbigliamento", "Lavoro", "Rimborso"];
+  var PREV_INFL_DEFAULT = 2;
+  var prevYear = null;
+  var prevEditing = null;   // null = chiuso; {voce, nuova} = modulo aperto
+  var prevInflDraft = {};   // inflazione scritta ma non ancora salvata, per anno e area
+
+  function prevDayNum(iso) { var p = iso.split("-"); return Math.round(Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000); }
+  function prevIsoFromDay(n) { var d = new Date(n * 86400000); return d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0") + "-" + String(d.getUTCDate()).padStart(2, "0"); }
+  function prevYears() {
+    var base = today.getFullYear() + 1, seen = {}, out = [];
+    seen[base] = true; out.push(base);
+    (state.prevVoci || []).concat(state.prevImp || []).forEach(function (r) { if (!seen[r.anno]) { seen[r.anno] = true; out.push(r.anno); } });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  function prevInflation(year) {
+    var key = year + "|" + area;
+    if (prevInflDraft[key] !== undefined) return prevInflDraft[key];
+    var saved = (state.prevImp || []).filter(function (r) { return r.anno === year && r.persona === area; })[0];
+    return saved ? Number(saved.inflazione) : PREV_INFL_DEFAULT;
+  }
+  function prevStd(arr) {
+    if (arr.length < 2) return 0;
+    var m = arr.reduce(function (s, x) { return s + x; }, 0) / arr.length;
+    return Math.sqrt(arr.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / (arr.length - 1));
+  }
+
+  function prevCompute(year) {
+    var tx = areaTx().filter(function (t) { return t.type === "uscita"; });
+    var todayStr = todayISO();
+    tx = tx.filter(function (t) { return t.date <= todayStr; });
+    if (!tx.length) return null;
+    var first = tx.reduce(function (m, t) { return t.date < m ? t.date : m; }, tx[0].date);
+    var startNum = Math.max(prevDayNum(first), prevDayNum(todayStr) - 364);
+    var start = prevIsoFromDay(startNum);
+    var days = prevDayNum(todayStr) - startNum + 1;
+    var win = tx.filter(function (t) { return t.date >= start; });
+    // Mesi interi dentro la finestra (il mese in corso e un primo mese iniziato dopo il 5 non contano).
+    var months = [], ym = start.slice(0, 7), curYm = todayStr.slice(0, 7);
+    if (parseInt(start.slice(8, 10), 10) > 5) ym = shiftMonth(ym, 1);
+    while (ym < curYm) { months.push(ym); ym = shiftMonth(ym, 1); }
+    var infl = prevInflation(year);
+    var steps = Math.max(1, year - today.getFullYear());
+    var factor = Math.pow(1 + infl / 100, steps);
+    var byCat = {};
+    win.forEach(function (t) {
+      var c = byCat[t.category] || (byCat[t.category] = { total: 0, month: {} });
+      c.total += t.amount; c.month[txMonth(t)] = (c.month[txMonth(t)] || 0) + t.amount;
+    });
+    var saved = {};
+    (state.prevVoci || []).filter(function (r) { return r.anno === year && r.persona === area; }).forEach(function (r) { saved[r.voce] = r; });
+    var rows = [];
+    Object.keys(byCat).forEach(function (cat) {
+      var c = byCat[cat], s = saved[cat];
+      var hist = c.total / days * 365;
+      var tipo = s ? s.tipo : (PREV_ONCE_DEFAULT.indexOf(cat) >= 0 ? "una_tantum" : "regolare");
+      var series = months.map(function (m) { return c.month[m] || 0; });
+      var sd = prevStd(series);
+      var sigma = sd * Math.sqrt(12 + 144 / Math.max(months.length, 1));
+      var override = s && s.importo_annuo !== null && s.importo_annuo !== undefined && s.importo_annuo !== "";
+      var prev = override ? Number(s.importo_annuo) : hist * factor;
+      sigma = Math.max(sigma, prev * (override ? 0.15 : (tipo === "una_tantum" ? 0.5 : 0.2)));
+      if (tipo === "escludi") { prev = 0; sigma = 0; }
+      rows.push({ voce: cat, tipo: tipo, osserv: c.total, hist: hist, prev: prev, sigma: sigma, mese: s ? s.mese : null, nota: s ? (s.nota || "") : "", override: !!override, agg: false, saved: s || null });
+    });
+    Object.keys(saved).forEach(function (v) {
+      if (byCat[v]) return;
+      var s = saved[v], prev = s.tipo === "escludi" ? 0 : Number(s.importo_annuo) || 0;
+      rows.push({ voce: v, tipo: s.tipo, osserv: 0, hist: 0, prev: prev, sigma: prev * 0.2, mese: s.mese, nota: s.nota || "", override: true, agg: true, saved: s });
+    });
+    rows.sort(function (a, b) { return b.prev - a.prev; });
+    var total = 0, varSum = 0, histTot = 0, once = 0;
+    var monthsArr = [];
+    for (var i = 0; i < 12; i++) monthsArr.push({ base: 0, once: 0 });
+    rows.forEach(function (r) {
+      if (r.tipo === "escludi") return;
+      total += r.prev; varSum += r.sigma * r.sigma; if (!r.agg) histTot += r.hist;
+      if (r.tipo === "una_tantum") once += r.prev;
+      if (r.tipo === "una_tantum" && r.mese) monthsArr[r.mese - 1].once += r.prev;
+      else for (var k = 0; k < 12; k++) monthsArr[k][r.tipo === "una_tantum" ? "once" : "base"] += r.prev / 12;
+    });
+    var sigmaTot = Math.max(Math.sqrt(varSum), total * 0.08);
+    return { rows: rows, total: total, once: once, low: Math.max(0, total - 1.28 * sigmaTot), high: total + 1.28 * sigmaTot,
+             histTot: histTot, days: days, start: start, end: todayStr, nMonths: months.length, infl: infl, months: monthsArr,
+             spent: win.reduce(function (s, t) { return s + t.amount; }, 0) };
+  }
+
+  function prevTagHtml(r) {
+    if (r.tipo === "escludi") return '<span class="prev-tag">escluso</span>';
+    if (r.agg) return '<span class="prev-tag add">aggiunta</span>';
+    return r.tipo === "una_tantum" ? '<span class="prev-tag once">una tantum</span>' : "";
+  }
+
+  function prevFormHtml(c) {
+    var ed = prevEditing, cur = null;
+    if (!ed.nuova) cur = c.rows.filter(function (r) { return r.voce === ed.voce; })[0] || null;
+    var tipo = cur ? cur.tipo : "una_tantum", mese = cur && cur.mese ? cur.mese : "";
+    var imp = cur && cur.override ? String(cur.prev) : "";
+    function opt(v, l, sel) { return '<option value="' + v + '"' + (String(v) === String(sel) ? " selected" : "") + '>' + l + '</option>'; }
+    var meseOpts = opt("", "Spalmata su tutto l'anno", mese) + MONTH_NAMES.map(function (n, i) { return opt(i + 1, n.charAt(0).toUpperCase() + n.slice(1), mese); }).join("");
+    return '<div class="voce-form" id="prevForm">' +
+      '<label class="wide">Voce' + (ed.nuova
+        ? '<input type="text" id="pfVoce" maxlength="80" placeholder="Es. Maldive, nuova auto, corso" />'
+        : '<input type="text" id="pfVoce" value="' + escapeHtml(ed.voce) + '" readonly />') + '</label>' +
+      '<label>Come trattarla<select id="pfTipo">' + opt("regolare", "Regolare (ogni mese)", tipo) + opt("una_tantum", "Una tantum", tipo) + (ed.nuova ? "" : opt("escludi", "Escludi dalla previsione", tipo)) + '</select></label>' +
+      '<label>Importo annuo (€)<input type="number" id="pfImporto" min="0" step="0.01" value="' + escapeHtml(imp) + '" placeholder="' + (ed.nuova ? "Obbligatorio" : "Vuoto = calcolato dallo storico") + '" /></label>' +
+      '<label>Quando<select id="pfMese">' + meseOpts + '</select></label>' +
+      '<label>Note<input type="text" id="pfNota" maxlength="500" value="' + escapeHtml(cur ? cur.nota : "") + '" placeholder="Facoltative" /></label>' +
+      '<div class="voce-actions wide"><button type="button" class="btn btn-sm" data-act="save">Salva</button>' +
+      (cur && cur.saved ? '<button type="button" class="ghost-btn" data-act="reset" data-voce="' + escapeHtml(cur.voce) + '">Torna al calcolo automatico</button>' : "") +
+      '<button type="button" class="ghost-btn" data-act="cancel">Annulla</button></div></div>';
+  }
+
+  function renderPrevisione() {
+    var body = document.getElementById("prevBody"), warn = document.getElementById("prevWarning");
+    if (!body) return;
+    var years = prevYears();
+    if (prevYear === null || years.indexOf(prevYear) < 0) prevYear = years[0];
+    if (!state.prevOk) {
+      warn.style.display = "";
+      warn.textContent = "Per salvare le tue ipotesi (inflazione, voci aggiunte o escluse) esegui una volta database/previsione-PROPOSTA.sql nel SQL Editor di Supabase. Intanto la previsione si calcola lo stesso dai movimenti.";
+    } else warn.style.display = "none";
+    var c = prevCompute(prevYear);
+    var head = '<div class="card voci-block"><div class="prev-controls">' +
+      '<label>Anno<select id="prevYearSel">' + years.map(function (y) { return '<option value="' + y + '"' + (y === prevYear ? " selected" : "") + '>' + y + '</option>'; }).join("") + '</select></label>' +
+      '<label>Inflazione annua (%)<input type="number" id="prevInfl" step="0.1" min="-5" max="30" value="' + prevInflation(prevYear) + '" style="width:7rem;" /></label>' +
+      '<button type="button" class="btn btn-sm" data-act="infl">Salva e ricalcola</button>' +
+      '<button type="button" class="btn btn-sm" data-act="new">+ Aggiungi voce</button></div>' +
+      (prevEditing ? "" : "") + '</div>';
+    if (!c) { body.innerHTML = head + '<div class="card voci-block"><div class="voci-note">Non ci sono ancora spese registrate per ' + escapeHtml(area) + ': la previsione appare dopo i primi movimenti.</div></div>'; return; }
+    var form = prevEditing ? prevFormHtml(c) : "";
+    var growth = c.histTot > 0 ? (c.total / c.histTot - 1) * 100 : 0;
+    var html = head.replace(/<\/div><\/div>$/, "</div>" + form + "</div>");
+    html += '<div class="card voci-block"><h2 class="card-title"><span>Previsione ' + prevYear + ' · ' + escapeHtml(area) + '</span></h2>' +
+      '<div class="prev-stats">' +
+      vTile("Totale previsto", c.total, "fascia probabile " + fmtEUR.format(c.low) + " – " + fmtEUR.format(c.high)) +
+      vTile("Al mese (media)", c.total / 12, "di cui regolari " + fmtEUR.format((c.total - c.once) / 12)) +
+      vTile("Una tantum", c.once, "regali, vacanze, tasse, acquisti…") +
+      '<div class="work-stat"><div class="work-stat-label">Rispetto a oggi</div><div class="work-stat-value ' + (growth > 0 ? "warn" : "good") + '">' + (growth >= 0 ? "+" : "") + growth.toFixed(1).replace(".", ",") + '%</div>' +
+        '<div class="voci-note" style="margin:0.15rem 0 0;">ritmo attuale ' + fmtEUR.format(c.histTot) + ' all\'anno, inflazione ' + String(c.infl).replace(".", ",") + '%</div></div></div>' +
+      '<div class="voci-note">Basata su ' + c.days + ' giorni di storico (dal ' + fmtDate(c.start) + ' al ' + fmtDate(c.end) + ', ' + fmtEUR.format(c.spent) + ' spesi) e ' + c.nMonths + ' mesi interi. ' +
+      (c.days < 330 ? 'Il periodo coperto è meno di un anno, quindi le stagionalità che non hai ancora vissuto (per esempio gennaio–marzo) non sono nei dati: la fascia di errore è ampia. ' : '') +
+      'La fascia indica dove la spesa dovrebbe cadere con circa 4 probabilità su 5.</div></div>';
+    var max = Math.max.apply(null, c.months.map(function (m) { return m.base + m.once; }).concat([1]));
+    html += '<div class="card voci-block"><h2 class="card-title"><span>Mese per mese</span></h2><div class="prev-months">' +
+      c.months.map(function (m, i) {
+        var tot = m.base + m.once;
+        return '<div class="prev-mcol"><div class="prev-mval">' + Math.round(tot) + '</div><div class="prev-mbar">' +
+          (m.once > 0 ? '<i class="once" style="height:' + (m.once / max * 100) + '%"></i>' : "") +
+          '<i class="base" style="height:' + (m.base / max * 100) + '%"></i></div><div class="prev-mname">' + MONTH_NAMES[i].slice(0, 3) + '</div></div>';
+      }).join("") + '</div><div class="prev-legend"><span>Spese regolari</span><span class="o">Una tantum</span></div>' +
+      '<div class="voci-note" style="margin-top:0.5rem;">Le voci una tantum senza un mese scelto sono spalmate su tutto l\'anno: scegli il mese con «Modifica» per vederle nel mese giusto.</div></div>';
+    var maxRow = Math.max.apply(null, c.rows.map(function (r) { return r.prev; }).concat([1]));
+    html += '<div class="card voci-block"><h2 class="card-title"><span>Voce per voce</span></h2><table class="prev-table"><thead><tr>' +
+      '<th>Voce</th><th class="num hide-m">Speso finora</th><th class="num">Previsto ' + prevYear + '</th><th class="num hide-m">Fascia</th><th class="num hide-m">%</th><th></th></tr></thead><tbody>' +
+      c.rows.map(function (r) {
+        var share = c.total > 0 && r.tipo !== "escludi" ? r.prev / c.total * 100 : 0;
+        return '<tr class="' + (r.tipo === "escludi" ? "prev-off" : "") + '"><td><span class="prev-name">' + escapeHtml(r.voce) + '</span>' + prevTagHtml(r) +
+          (r.nota ? '<div class="voci-note" style="margin:0.15rem 0 0;">' + escapeHtml(r.nota) + '</div>' : "") +
+          '<div class="prev-bar"><i style="width:' + (r.prev / maxRow * 100) + '%"></i></div></td>' +
+          '<td class="num hide-m">' + (r.agg ? "–" : fmtEUR.format(r.osserv)) + '</td>' +
+          '<td class="num"><strong>' + fmtEUR.format(r.prev) + '</strong>' + (r.override && !r.agg ? '<div class="prev-range">scelto da te</div>' : "") + '</td>' +
+          '<td class="num hide-m prev-range">' + (r.tipo === "escludi" ? "–" : fmtEUR.format(Math.max(0, r.prev - 1.28 * r.sigma)) + " – " + fmtEUR.format(r.prev + 1.28 * r.sigma)) + '</td>' +
+          '<td class="num hide-m">' + share.toFixed(1).replace(".", ",") + '%</td>' +
+          '<td><button type="button" class="ghost-btn" data-act="edit" data-voce="' + escapeHtml(r.voce) + '">Modifica</button>' +
+          (r.agg && r.saved ? ' <button type="button" class="ghost-btn" data-act="del" data-voce="' + escapeHtml(r.voce) + '">Elimina</button>' : "") + '</td></tr>';
+      }).join("") + '</tbody></table>' +
+      '<div class="voci-note" style="margin-top:0.6rem;">«Una tantum» di partenza: ' + PREV_ONCE_DEFAULT.join(", ") + '. Puoi cambiare il trattamento di ogni voce, fissarne l\'importo annuo, escluderla o aggiungere spese che già sai (per esempio un viaggio).</div></div>';
+    body.innerHTML = html;
+  }
+
+  function prevErr(e) { console.error(e); showToast("Non riuscito: controlla di aver eseguito previsione-PROPOSTA.sql", true); }
+  (function bindPrevisione() {
+    var body = document.getElementById("prevBody");
+    if (!body) return;
+    body.addEventListener("change", function (e) {
+      if (e.target && e.target.id === "prevYearSel") { prevYear = parseInt(e.target.value, 10); prevEditing = null; renderPrevisione(); }
+    });
+    body.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("[data-act]") : null;
+      if (!btn) return;
+      var act = btn.getAttribute("data-act"), voce = btn.getAttribute("data-voce");
+      if (act === "new") { prevEditing = { nuova: true }; renderPrevisione(); var f = document.getElementById("pfVoce"); if (f) f.focus(); }
+      else if (act === "edit") { prevEditing = { voce: voce }; renderPrevisione(); var g = document.getElementById("prevForm"); if (g && g.scrollIntoView) g.scrollIntoView({ block: "center" }); }
+      else if (act === "cancel") { prevEditing = null; renderPrevisione(); }
+      else if (act === "infl") {
+        var v = parseFloat(String(document.getElementById("prevInfl").value).replace(",", "."));
+        if (isNaN(v) || v < -5 || v > 30) { showToast("Inflazione non valida (da -5 a 30)", true); return; }
+        prevInflDraft[prevYear + "|" + area] = v;
+        if (!state.prevOk) { renderPrevisione(); showToast("Ricalcolato (non salvato: manca la tabella)"); return; }
+        sbFetch("/finanze_previsione_impostazioni?on_conflict=anno,persona", { method: "POST", body: { anno: prevYear, persona: area, inflazione: v }, prefer: "resolution=merge-duplicates,return=representation" }).then(function (rows) {
+          state.prevImp = (state.prevImp || []).filter(function (r) { return !(r.anno === prevYear && r.persona === area); }).concat(rows || []);
+          delete prevInflDraft[prevYear + "|" + area];
+          renderPrevisione(); showToast("Inflazione salvata");
+        }).catch(prevErr);
+      }
+      else if (act === "reset") {
+        sbFetch("/finanze_previsione_voci?anno=eq." + prevYear + "&persona=eq." + encodeURIComponent(area) + "&voce=eq." + encodeURIComponent(voce), { method: "DELETE" }).then(function () {
+          state.prevVoci = state.prevVoci.filter(function (r) { return !(r.anno === prevYear && r.persona === area && r.voce === voce); });
+          prevEditing = null; renderPrevisione(); showToast("Tornata al calcolo automatico");
+        }).catch(prevErr);
+      }
+      else if (act === "del") {
+        if (!window.confirm("Eliminare la voce «" + voce + "» dalla previsione?")) return;
+        sbFetch("/finanze_previsione_voci?anno=eq." + prevYear + "&persona=eq." + encodeURIComponent(area) + "&voce=eq." + encodeURIComponent(voce), { method: "DELETE" }).then(function () {
+          state.prevVoci = state.prevVoci.filter(function (r) { return !(r.anno === prevYear && r.persona === area && r.voce === voce); });
+          renderPrevisione(); showToast("Voce eliminata");
+        }).catch(prevErr);
+      }
+      else if (act === "save") {
+        if (!state.prevOk) { showToast("Esegui prima previsione-PROPOSTA.sql per salvare", true); return; }
+        var nome = document.getElementById("pfVoce").value.trim();
+        if (!nome) { showToast("Scrivi il nome della voce", true); return; }
+        var raw = String(document.getElementById("pfImporto").value).replace(",", ".").trim();
+        var imp = raw === "" ? null : parseFloat(raw);
+        if (imp !== null && (isNaN(imp) || imp < 0)) { showToast("Importo non valido", true); return; }
+        var tipo = document.getElementById("pfTipo").value;
+        var esiste = prevEditing && !prevEditing.nuova;
+        if (!esiste && imp === null) { showToast("Per una voce nuova scrivi l'importo annuo", true); return; }
+        var mese = document.getElementById("pfMese").value;
+        var payload = { anno: prevYear, persona: area, voce: nome, tipo: tipo, importo_annuo: imp, mese: mese === "" ? null : parseInt(mese, 10), nota: document.getElementById("pfNota").value.trim() };
+        sbFetch("/finanze_previsione_voci?on_conflict=anno,persona,voce", { method: "POST", body: payload, prefer: "resolution=merge-duplicates,return=representation" }).then(function (rows) {
+          state.prevVoci = state.prevVoci.filter(function (r) { return !(r.anno === prevYear && r.persona === area && r.voce === nome); }).concat(rows || []);
+          prevEditing = null; renderPrevisione(); showToast("Salvato");
+        }).catch(prevErr);
+      }
+    });
+  })();
+
   // ---------- Navigazione pagine (sidebar + barra mobile) ----------
-  var PAGE_TITLES = { dashboard: "Ciao Massimo", movimenti: "Movimenti", budget: "Budget", regali: "Regali", lavoro: "Lavoro", voci: "Abbonamenti e bollette", riepiloghi: "Riepiloghi", totale: "Totale generale" };
+  var PAGE_TITLES = { dashboard: "Ciao Massimo", movimenti: "Movimenti", budget: "Budget", regali: "Regali", lavoro: "Lavoro", voci: "Abbonamenti e bollette", previsione: "Previsione di spesa", riepiloghi: "Riepiloghi", totale: "Totale generale" };
   function goToPage(page) {
     if (page !== "movimenti" && editingTxId) cancelEdit();
     document.querySelectorAll(".page").forEach(function (el) {
