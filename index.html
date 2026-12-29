@@ -3244,7 +3244,10 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     var startNum = Math.max(prevDayNum(first), prevDayNum(todayStr) - 364);
     var start = prevIsoFromDay(startNum);
     var days = prevDayNum(todayStr) - startNum + 1;
-    var win = tx.filter(function (t) { return t.date >= start; });
+    var allWin = tx.filter(function (t) { return t.date >= start; });
+    // Spese eccezionali: restano nei movimenti ma non entrano nel ritmo di spesa (descrizione con «[eccezionale]»).
+    var eccez = allWin.filter(function (t) { return /\[eccezional[ei]\]/i.test(t.desc || ""); });
+    var win = allWin.filter(function (t) { return !/\[eccezional[ei]\]/i.test(t.desc || ""); });
     // Mesi interi dentro la finestra (il mese in corso e un primo mese iniziato dopo il 5 non contano).
     var months = [], ym = start.slice(0, 7), curYm = todayStr.slice(0, 7);
     if (parseInt(start.slice(8, 10), 10) > 5) ym = shiftMonth(ym, 1);
@@ -3292,7 +3295,7 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
     var sigmaTot = Math.max(Math.sqrt(varSum), total * 0.08);
     return { rows: rows, total: total, once: once, low: Math.max(0, total - 1.28 * sigmaTot), high: total + 1.28 * sigmaTot,
              histTot: histTot, days: days, start: start, end: todayStr, nMonths: months.length, infl: infl, months: monthsArr,
-             spent: win.reduce(function (s, t) { return s + t.amount; }, 0) };
+             spent: win.reduce(function (s, t) { return s + t.amount; }, 0), eccez: eccez };
   }
 
   function prevTagHtml(r) {
@@ -3350,7 +3353,10 @@ document.getElementById("workMonthFilter").addEventListener("change", function (
         '<div class="voci-note" style="margin:0.15rem 0 0;">ritmo attuale ' + fmtEUR.format(c.histTot) + ' all\'anno, inflazione ' + String(c.infl).replace(".", ",") + '%</div></div></div>' +
       '<div class="voci-note">Basata su ' + c.days + ' giorni di storico (dal ' + fmtDate(c.start) + ' al ' + fmtDate(c.end) + ', ' + fmtEUR.format(c.spent) + ' spesi) e ' + c.nMonths + ' mesi interi. ' +
       (c.days < 330 ? 'Il periodo coperto è meno di un anno, quindi le stagionalità che non hai ancora vissuto (per esempio gennaio–marzo) non sono nei dati: la fascia di errore è ampia. ' : '') +
-      'La fascia indica dove la spesa dovrebbe cadere con circa 4 probabilità su 5.</div></div>';
+      'La fascia indica dove la spesa dovrebbe cadere con circa 4 probabilità su 5.</div>' +
+      (c.eccez.length ? '<div class="voci-note"><strong>Spese eccezionali non ripetute</strong> (' + fmtEUR.format(c.eccez.reduce(function (s, t) { return s + t.amount; }, 0)) + ', fuori dal ritmo di spesa): ' +
+        c.eccez.map(function (t) { return escapeHtml((t.desc || "").replace(/\s*\[eccezional[ei]\]/i, "")) + ' ' + fmtEUR.format(t.amount) + ' (' + fmtDate(t.date) + ')'; }).join('; ') +
+        '. Se si ripetono nel prossimo anno, aggiungile come voce. Per escludere un\'altra spesa scrivi «[eccezionale]» nella sua descrizione.</div>' : '') + '</div>';
     var max = Math.max.apply(null, c.months.map(function (m) { return m.base + m.once; }).concat([1]));
     html += '<div class="card voci-block"><h2 class="card-title"><span>Mese per mese</span></h2><div class="prev-months">' +
       c.months.map(function (m, i) {
